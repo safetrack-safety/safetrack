@@ -115,7 +115,43 @@
       display: flex; align-items: center; gap: 7px;
     }
     .company-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+    .net-status-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      font-family: var(--font-display); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .net-status-pill.online { background: var(--success-soft); color: var(--success); border: 1px solid #b7e4cf; }
+    .net-status-pill.offline { background: var(--warning-soft); color: #b45309; border: 1px solid #fcd34d; }
     .content-area { padding: 24px 28px 88px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    /* Offline Banner & Draft Box */
+    .offline-banner {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #f59e0b; border-left: 5px solid var(--orange);
+      border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px;
+      display: none; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm);
+    }
+    .offline-banner.show { display: flex; }
+    .draft-box {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px;
+      padding: 16px; margin-bottom: 18px; display: none;
+    }
+    .draft-box.show { display: block; }
+    .draft-box-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .draft-box-title {
+      font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: #92400e;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .draft-item {
+      background: #fff; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 11px 14px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .draft-item-info { font-size: 13px; color: var(--text); flex: 1; min-width: 200px; }
+    .draft-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
@@ -138,16 +174,6 @@
       color: var(--navy); background: #fff; cursor: pointer;
     }
     .dashboard-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .overdue-banner {
-      background: linear-gradient(90deg, #fff6e5 0%, #ffedd5 100%);
-      border: 1px solid #fdba74; border-left: 5px solid var(--orange);
-      border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm);
-    }
-    .overdue-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: #9a3412; }
-    .overdue-desc { font-size: 12.5px; color: #7c2d12; margin-top: 2px; }
 
     .dashboard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
     .stat-card {
@@ -251,14 +277,48 @@
     .image-preview-wrap { margin-top: 12px; display: none; }
     .image-preview-wrap.multi-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .multi-preview-item { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 6px; background: #fff; }
-    .multi-preview-item img { width: 100%; height: 115px; object-fit: cover; border-radius: 7px; display: block; cursor: pointer; }
+    .multi-preview-item img { width: 100%; height: 120px; object-fit: cover; border-radius: 7px; display: block; cursor: pointer; }
+    .multi-item-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+    .multi-annotate-btn {
+      padding: 4px 6px; border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e;
+      border-radius: 6px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: var(--font-display);
+    }
+    .multi-annotate-btn:hover { background: #ccfbf1; }
     .multi-remove-btn {
-      margin-top: 6px; width: 100%; padding: 4px 8px;
-      border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
-      border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      padding: 4px 6px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+      border-radius: 6px; font-size: 11px; font-weight: 700;
       cursor: pointer; font-family: var(--font-display);
     }
     .multi-remove-btn:hover { background: #fee2e2; }
+
+    /* Photo Markup Modal */
+    .markup-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--surface-soft); padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .markup-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .tool-chip {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; color: var(--navy); font-family: var(--font-display);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tool-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .color-dot-btn {
+      width: 26px; height: 26px; border-radius: 999px; border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #94a3b8; cursor: pointer;
+    }
+    .color-dot-btn.active { box-shadow: 0 0 0 2.5px var(--navy); transform: scale(1.12); }
+    .markup-canvas-wrap {
+      background: #0f172a; border-radius: 12px; padding: 8px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; touch-action: none;
+    }
+    #markupCanvas {
+      max-width: 100%; max-height: 58vh; border-radius: 6px;
+      cursor: crosshair; display: block; touch-action: none;
+    }
 
     .button-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
     .btn {
@@ -307,7 +367,6 @@
     .report-id { font-size: 12px; font-weight: 700; color: var(--teal-dark); font-family: var(--font-display); }
     .report-location { font-size: 15.5px; font-weight: 700; color: var(--navy); margin: 3px 0 6px; font-family: var(--font-display); }
     .report-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
-    .meta-item { display: inline-flex; align-items: center; gap: 4px; }
     .report-description {
       font-size: 13.5px; color: var(--text); background: var(--surface-soft);
       padding: 9px 12px; border-radius: 8px; border-left: 3px solid var(--teal);
@@ -357,13 +416,8 @@
       justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0;
       background: var(--teal-soft); color: var(--teal-dark);
     }
-    .history-icon.correction { background: var(--success-soft); color: var(--success); }
-    .history-icon.positive { background: var(--positive-soft); color: var(--positive); }
-    .history-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .history-action { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: var(--navy); }
-    .history-date { font-size: 12px; color: var(--muted); }
-    .history-report-id { font-size: 12px; font-weight: 700; color: var(--teal-dark); margin: 3px 0 6px; }
-    .history-description { font-size: 13.5px; color: var(--text); background: var(--surface-soft); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; }
+    .history-description { font-size: 13.5px; color: var(--text); background: var(--surface-soft); padding: 8px 12px; border-radius: 8px; margin: 6px 0 8px; }
     .history-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
 
     .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
@@ -400,8 +454,8 @@
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      background: #fff; border-radius: 16px; width: min(580px, 100%);
-      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow-md);
+      background: #fff; border-radius: 16px; width: min(620px, 100%);
+      max-height: 92vh; overflow-y: auto; padding: 22px; box-shadow: var(--shadow-md);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
     .modal-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -506,6 +560,7 @@
       </button>
       <button type="button" class="nav-item" data-page="add-report">
         <span class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg><span>แจ้งความเสี่ยง</span></span>
+        <span class="nav-badge" id="draftNavBadge">0</span>
       </button>
       <button type="button" class="nav-item" data-page="reports">
         <span class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>รายการทั้งหมด</span></span>
@@ -535,7 +590,10 @@
             <div class="brand-subtitle" id="mobileCompanyName">บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์</div>
           </div>
         </div>
-        <button type="button" class="btn btn-secondary btn-small" onclick="openUserGuideModal(true)">คู่มือ</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="net-status-pill online" id="mobileNetPill">● ออนไลน์</span>
+          <button type="button" class="btn btn-secondary btn-small" onclick="openUserGuideModal(true)">คู่มือ</button>
+        </div>
       </div>
       <div class="mobile-nav-scroll">
         <button type="button" class="nav-item active" data-page="dashboard"><span>Dashboard</span></button>
@@ -552,11 +610,20 @@
         <p id="pageSubtitle">สรุปสถิติและสถานะการจัดการความเสี่ยง</p>
       </div>
       <div class="topbar-right">
+        <span class="net-status-pill online" id="desktopNetPill">● ออนไลน์</span>
         <div class="company-pill"><span class="company-dot"></span><span id="topbarCompanyName">บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์</span></div>
       </div>
     </header>
 
     <main class="content-area">
+      <div class="offline-banner" id="offlineBanner">
+        <div>
+          <strong style="color:#92400e; font-family:var(--font-display); font-size:13.5px;">📡 ขณะนี้อุปกรณ์ไม่มีสัญญาณอินเทอร์เน็ต (Offline Mode)</strong>
+          <div style="font-size:12.5px; color:#78350f; margin-top:2px;">คุณยังสามารถกรอกข้อมูล ถ่ายรูป และวาดวงกลม/ลูกศรได้ตามปกติ โดยกด <strong>"💾 บันทึกแบบร่าง (Offline)"</strong> เพื่อส่งเข้าระบบเมื่อมีสัญญาณ</div>
+        </div>
+        <button type="button" class="btn btn-orange btn-small" onclick="switchPage('add-report')">ไปหน้าบันทึกแบบร่าง</button>
+      </div>
+
       <section class="section active" id="page-dashboard">
         <div class="dashboard-toolbar">
           <div class="dashboard-filter-wrap">
@@ -576,7 +643,6 @@
           </div>
         </div>
         <div id="dashboardMessage" class="message"></div>
-        <div id="overdueAlertContainer"></div>
 
         <div class="dashboard-stats">
           <div class="stat-card total">
@@ -616,12 +682,24 @@
       </section>
 
       <section class="section" id="page-add-report">
+        <div class="draft-box" id="offlineDraftBox">
+          <div class="draft-box-header">
+            <div class="draft-box-title">
+              <span>📂 แบบร่างที่บันทึกไว้ในเครื่อง (Offline Drafts)</span>
+              <span class="nav-badge show" id="draftBoxCount">0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-small" id="syncAllDraftsBtn" onclick="syncAllOfflineDrafts()">☁️ ส่งทั้งหมดเข้าระบบ</button>
+          </div>
+          <div style="font-size:12.5px; color:#78350f;">รายการเหล่านี้ถูกเก็บไว้ในเครื่องชั่วคราว เมื่อมีสัญญาณอินเทอร์เน็ตสามารถกด "ส่งเข้าระบบ" หรือ "ดึงลงฟอร์ม" เพื่อแก้ไขต่อได้</div>
+          <div id="offlineDraftList"></div>
+        </div>
+
         <div class="card">
           <div class="card-header-flex">
             <div class="card-header-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
             <h2 class="card-title">แบบฟอร์มแจ้งความเสี่ยง / สังเกตการณ์เชิงบวก</h2>
           </div>
-          <div class="card-description">กรอกข้อมูลจุดเสี่ยง หรือบันทึกการปฏิบัติงานที่ปลอดภัยดีเยี่ยม (Safe Act / Good Practice)</div>
+          <div class="card-description">กรอกข้อมูลจุดเสี่ยง วาดวงกลม/ลูกศรชี้จุดบนรูปภาพ หรือบันทึกแบบร่าง Offline ได้ทันที</div>
           <div id="formMessage" class="message"></div>
 
           <form id="riskForm">
@@ -677,17 +755,18 @@
                 <textarea id="longTermControl" placeholder="ระบุแนวทางป้องกันไม่ให้เกิดเหตุการณ์ซ้ำ (ถ้ามี)..."></textarea>
               </div>
               <div class="form-group full">
-                <label id="beforeImageLabel"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายประกอบ (ก่อนการแก้ไข)</label>
+                <label id="beforeImageLabel"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายประกอบ (สามารถกด ✏️ ชี้จุด/วาดวงกลมบนรูปได้)</label>
                 <div class="upload-box">
                   <label for="beforeImage" class="upload-btn-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>ถ่ายรูป / เลือกรูปภาพ (หลายรูปได้)</label>
                   <input type="file" id="beforeImage" accept="image/*" multiple>
-                  <div class="hint" id="beforeImageHint">รองรับภาพจากกล้องมือถือ (สูงสุด 6 รูป) ระบบจะปรับขนาดให้อัตโนมัติ</div>
+                  <div class="hint" id="beforeImageHint">รองรับภาพจากกล้องมือถือ (สูงสุด 6 รูป) เมื่อเลือกรูปแล้วสามารถกดปุ่ม ✏️ ชี้จุด/วาดรูป บนภาพได้</div>
                   <div class="image-preview-wrap" id="beforePreviewWrap"><img id="beforePreview" class="image-preview" alt="ภาพประกอบ"></div>
                 </div>
               </div>
             </div>
             <div class="button-row">
               <button type="reset" class="btn btn-secondary" id="resetRiskBtn">ล้างข้อมูล</button>
+              <button type="button" class="btn btn-orange" id="saveOfflineDraftBtn" onclick="saveCurrentFormToDraft()">💾 บันทึกแบบร่าง (Offline)</button>
               <button type="submit" class="btn btn-primary" id="saveRiskBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>บันทึกรายงาน</button>
             </div>
           </form>
@@ -777,7 +856,7 @@
               <div class="form-group full"><label for="correctionDetail">รายละเอียดผลการแก้ไข<span class="required">*</span></label><textarea id="correctionDetail" placeholder="อธิบายว่ามีการแก้ไขอย่างไร และผลการตรวจสอบเป็นอย่างไร..." required></textarea></div>
               <div class="form-group full"><label for="correctionRecordedBy">ผู้ตรวจสอบและบันทึกผล (จป. / ผู้ช่วย จป.)<span class="required">*</span></label><input type="text" id="correctionRecordedBy" list="userListDatalist" placeholder="พิมพ์ชื่อผู้ตรวจสอบและบันทึกผล (จป. / ผู้ช่วย จป.)" required></div>
               <div class="form-group full">
-                <label>ภาพถ่ายหลังการแก้ไข (ถ้ามี)</label>
+                <label>ภาพถ่ายหลังการแก้ไข (สามารถกด ✏️ ชี้จุด/วาดรูป บนภาพได้)</label>
                 <div class="upload-box">
                   <label for="afterImage" class="upload-btn-label">ถ่ายรูป / เลือกรูปหลังแก้ไข (หลายรูปได้)</label>
                   <input type="file" id="afterImage" accept="image/*" multiple>
@@ -821,6 +900,7 @@
 <script>
   const BRAND_CONFIG = { systemName: "SafeTrack", companyName: "บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์", logoUrl: "logo.png" };
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbywcLywRUL0FxpIzg9iandl1xoyysHRJ4h7wmJ-YAXwLmceaJLPLoCJXQ-dlCiEo83I/exec";
+  const OFFLINE_DRAFT_STORAGE_KEY = "safetrack_offline_drafts_v1";
 
   function callSafeTrackApi(action, payload = {}) {
     return fetch(GAS_API_URL, {
@@ -837,7 +917,7 @@
 
   const pageInformation = {
     dashboard: { title: 'ภาพรวมระบบ', subtitle: 'สรุปสถิติและสถานะการจัดการความเสี่ยง' },
-    'add-report': { title: 'แจ้งความเสี่ยง / สังเกตการณ์', subtitle: 'บันทึกจุดเสี่ยงหรือการปฏิบัติงานที่ปลอดภัยดีเยี่ยม' },
+    'add-report': { title: 'แจ้งความเสี่ยง / สังเกตการณ์', subtitle: 'บันทึกจุดเสี่ยง วาดชี้จุดบนภาพ หรือบันทึกแบบร่าง Offline' },
     reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา กรองประเภท ดูรายละเอียด Before/After ส่งออก Excel และพิมพ์รายงาน' },
     corrections: { title: 'บันทึกผลการแก้ไข', subtitle: 'ตรวจสอบและบันทึกผลการแก้ไขความเสี่ยง' },
     history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' }
@@ -846,6 +926,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     applyBrandConfig();
     openUserGuideModal(false);
+    setupNetworkStatusMonitor();
+    renderOfflineDraftUI();
     setCurrentDateTime('reportDateTime');
     setCurrentDateTime('correctionDateTime');
     setupNavigation();
@@ -883,6 +965,453 @@
     document.getElementById('historyTypeFilter').addEventListener('change', filterActivityHistory);
   });
 
+  /* ==================== NETWORK & OFFLINE DRAFT SYSTEM ==================== */
+  function setupNetworkStatusMonitor() {
+    const updateStatus = () => {
+      const isOnline = navigator.onLine;
+      const banner = document.getElementById('offlineBanner');
+      if (banner) banner.classList.toggle('show', !isOnline);
+      ['desktopNetPill', 'mobileNetPill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = 'net-status-pill ' + (isOnline ? 'online' : 'offline');
+        el.textContent = isOnline ? '● ออนไลน์' : '● ออฟไลน์';
+      });
+    };
+    window.addEventListener('online', () => {
+      updateStatus();
+      showToast('กลับมาเชื่อมต่ออินเทอร์เน็ตแล้ว!');
+      const drafts = getOfflineDrafts();
+      if (drafts.length > 0) showToast(`มีแบบร่างค้างส่ง ${drafts.length} รายการ กดส่งเข้าระบบได้ทันที`);
+    });
+    window.addEventListener('offline', () => {
+      updateStatus();
+      showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต สามารถบันทึกแบบร่าง Offline ได้', 'error');
+    });
+    updateStatus();
+  }
+
+  function getOfflineDrafts() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_DRAFT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function setOfflineDrafts(list) {
+    try {
+      localStorage.setItem(OFFLINE_DRAFT_STORAGE_KEY, JSON.stringify(list));
+      renderOfflineDraftUI();
+      return true;
+    } catch (e) {
+      showToast('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาลดจำนวนรูปภาพหรือลบแบบร่างเก่า', 'error');
+      return false;
+    }
+  }
+
+  function buildCurrentFormPayload() {
+    const attachedImages = (compressedImages.beforeImage || []).map(item => ({ ...item }));
+    const firstImage = attachedImages[0] || null;
+    const sectionVal = document.getElementById('sectionSelect').value;
+    const zoneVal = document.getElementById('zoneInput').value.trim();
+    return {
+      reportDateTime: document.getElementById('reportDateTime').value,
+      reporter: document.getElementById('reporterSelect').value.trim(),
+      section: sectionVal,
+      zone: zoneVal,
+      areaId: [sectionVal, zoneVal].filter(Boolean).join(' / '),
+      locationDetail: document.getElementById('locationDetail').value.trim(),
+      hazardCategory: document.getElementById('hazardCategory').value,
+      unsafeCondition: document.getElementById('unsafeCondition').value.trim(),
+      potentialIncident: document.getElementById('potentialIncident').value.trim(),
+      longTermControl: document.getElementById('longTermControl').value.trim(),
+      supervisor: document.getElementById('supervisorSelect').value.trim(),
+      beforeImage: firstImage,
+      beforeImages: attachedImages
+    };
+  }
+
+  function saveCurrentFormToDraft(silent = false) {
+    const payload = buildCurrentFormPayload();
+    if (!payload.section && !payload.zone && !payload.locationDetail && !payload.unsafeCondition) {
+      if (!silent) showToast('กรุณากรอกข้อมูลอย่างน้อย 1 ช่องก่อนบันทึกแบบร่าง', 'error');
+      return false;
+    }
+    const drafts = getOfflineDrafts();
+    drafts.unshift({
+      draftId: 'DFT-' + Date.now(),
+      savedAt: new Date().toLocaleString('th-TH'),
+      payload: payload
+    });
+    if (!setOfflineDrafts(drafts)) return false;
+    document.getElementById('riskForm').reset();
+    clearImageField('beforeImage', 'beforePreviewWrap', 'beforePreview', 'beforeImageHint');
+    setCurrentDateTime('reportDateTime');
+    updateZoneOptions();
+    updateFormByHazardCategory();
+    if (!silent) showToast('💾 บันทึกแบบร่างลงในเครื่องเรียบร้อยแล้ว');
+    return true;
+  }
+
+  function renderOfflineDraftUI() {
+    const drafts = getOfflineDrafts();
+    const box = document.getElementById('offlineDraftBox');
+    const listEl = document.getElementById('offlineDraftList');
+    const countEl = document.getElementById('draftBoxCount');
+    const navBadge = document.getElementById('draftNavBadge');
+
+    if (navBadge) {
+      navBadge.textContent = drafts.length;
+      navBadge.classList.toggle('show', drafts.length > 0);
+    }
+    if (!box || !listEl) return;
+    if (drafts.length === 0) {
+      box.classList.remove('show');
+      listEl.innerHTML = '';
+      return;
+    }
+    box.classList.add('show');
+    if (countEl) countEl.textContent = drafts.length;
+    listEl.innerHTML = drafts.map((d, idx) => {
+      const p = d.payload || {};
+      const imgCount = Array.isArray(p.beforeImages) ? p.beforeImages.length : 0;
+      const areaLabel = [p.section, p.zone].filter(Boolean).join(' / ') || 'ยังไม่ระบุพื้นที่';
+      return `
+        <div class="draft-item">
+          <div class="draft-item-info">
+            <div style="font-weight:700; color:var(--navy); font-family:var(--font-display);">
+              ${escapeHtml(areaLabel)} — ${escapeHtml(p.locationDetail || 'ไม่ระบุจุดที่พบ')}
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:2px;">
+              บันทึกเมื่อ: ${escapeHtml(d.savedAt)} | รูปภาพ: ${imgCount} รูป | ผู้รายงาน: ${escapeHtml(p.reporter || '-')}
+            </div>
+            <div style="font-size:12.5px; color:#334155; margin-top:3px;">${escapeHtml(p.unsafeCondition || '-')}</div>
+          </div>
+          <div class="draft-item-actions">
+            <button type="button" class="btn btn-secondary btn-small" onclick="loadDraftToForm(${idx})">✏️ ดึงลงฟอร์ม</button>
+            <button type="button" class="btn btn-primary btn-small" onclick="syncSingleOfflineDraft(${idx})">☁️ ส่งเข้าระบบ</button>
+            <button type="button" class="btn btn-secondary btn-small" style="color:#b91c1c;" onclick="deleteOfflineDraft(${idx})">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function loadDraftToForm(index) {
+    const drafts = getOfflineDrafts();
+    const item = drafts[index];
+    if (!item || !item.payload) return;
+    const p = item.payload;
+    if (p.reportDateTime) document.getElementById('reportDateTime').value = p.reportDateTime;
+    document.getElementById('reporterSelect').value = p.reporter || '';
+    document.getElementById('sectionSelect').value = p.section || '';
+    updateZoneOptions();
+    document.getElementById('zoneInput').value = p.zone || '';
+    document.getElementById('locationDetail').value = p.locationDetail || '';
+    document.getElementById('hazardCategory').value = p.hazardCategory || '';
+    updateFormByHazardCategory();
+    document.getElementById('supervisorSelect').value = p.supervisor || '';
+    document.getElementById('unsafeCondition').value = p.unsafeCondition || '';
+    document.getElementById('potentialIncident').value = p.potentialIncident || '';
+    document.getElementById('longTermControl').value = p.longTermControl || '';
+
+    compressedImages.beforeImage = Array.isArray(p.beforeImages) ? p.beforeImages.map(img => ({ ...img })) : [];
+    renderMultiImagePreviews('beforeImage', 'beforePreviewWrap', 'beforeImageHint');
+
+    drafts.splice(index, 1);
+    setOfflineDrafts(drafts);
+    showToast('ดึงข้อมูลแบบร่างลงในฟอร์มแล้ว');
+  }
+
+  function deleteOfflineDraft(index) {
+    const drafts = getOfflineDrafts();
+    drafts.splice(index, 1);
+    setOfflineDrafts(drafts);
+    showToast('ลบแบบร่างเรียบร้อยแล้ว');
+  }
+
+  async function syncSingleOfflineDraft(index) {
+    if (!navigator.onLine) return showToast('อุปกรณ์ยังออฟไลน์อยู่ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่ง', 'error');
+    const drafts = getOfflineDrafts();
+    const item = drafts[index];
+    if (!item || !item.payload) return;
+    const p = item.payload;
+    if (!p.reporter || !p.section || !p.zone || !p.locationDetail || !p.hazardCategory || !p.unsafeCondition) {
+      showToast('ข้อมูลในแบบร่างยังไม่ครบถ้วน ระบบจะดึงลงฟอร์มให้ตรวจสอบก่อน', 'error');
+      loadDraftToForm(index);
+      return;
+    }
+    showToast('กำลังส่งข้อมูลแบบร่างเข้าระบบ...');
+    try {
+      const res = await callSafeTrackApi('saveRiskReport', p);
+      if (res && res.success) {
+        drafts.splice(index, 1);
+        setOfflineDrafts(drafts);
+        showToast('ส่งรายงาน ' + res.reportId + ' เข้าระบบสำเร็จ!');
+        loadFullSystemData(false);
+        allHistoryData = [];
+        if (res.summaryForLine) openLineShareModal(res.isPositive ? 'positive' : 'report', res.summaryForLine, p.beforeImage || null);
+      } else {
+        showToast((res && res.message) || 'ไม่สามารถส่งข้อมูลได้', 'error');
+      }
+    } catch (e) {
+      showToast('ส่งข้อมูลไม่สำเร็จ: ' + getErrorMessage(e), 'error');
+    }
+  }
+
+  async function syncAllOfflineDrafts() {
+    if (!navigator.onLine) return showToast('อุปกรณ์ยังออฟไลน์อยู่ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่ง', 'error');
+    const drafts = getOfflineDrafts();
+    if (!drafts.length) return;
+    const btn = document.getElementById('syncAllDraftsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังส่งทั้งหมด...'; }
+    let successCount = 0;
+    const remaining = [];
+    for (const item of drafts) {
+      try {
+        const res = await callSafeTrackApi('saveRiskReport', item.payload);
+        if (res && res.success) successCount++;
+        else remaining.push(item);
+      } catch (e) { remaining.push(item); }
+    }
+    setOfflineDrafts(remaining);
+    if (btn) { btn.disabled = false; btn.textContent = '☁️ ส่งทั้งหมดเข้าระบบ'; }
+    if (successCount > 0) {
+      showToast(`ส่งแบบร่างเข้าระบบสำเร็จ ${successCount} รายการ!`);
+      loadFullSystemData(false);
+      allHistoryData = [];
+    }
+    if (remaining.length > 0) showToast(`เหลือแบบร่างที่ยังส่งไม่สำเร็จ ${remaining.length} รายการ`, 'error');
+  }
+
+  /* ==================== PHOTO MARKUP EDITOR (CIRCLE / ARROW / PEN) ==================== */
+  let markupState = {
+    inputId: '', wrapId: '', hintId: '', index: 0,
+    tool: 'circle', color: '#ef4444',
+    baseImg: null, shapes: [], isDrawing: false,
+    startX: 0, startY: 0, currentPoints: []
+  };
+
+  function openPhotoMarkupEditor(inputId, wrapId, hintId, index) {
+    const list = compressedImages[inputId] || [];
+    const item = list[index];
+    if (!item || !item.dataUrl) return;
+
+    const existing = document.getElementById('photoMarkupBackdrop');
+    if (existing) existing.remove();
+
+    markupState = {
+      inputId, wrapId, hintId, index,
+      tool: 'circle', color: '#ef4444',
+      baseImg: null, shapes: [], isDrawing: false,
+      startX: 0, startY: 0, currentPoints: []
+    };
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'photoMarkupBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(760px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">✏️ ชี้จุดเสี่ยง / วาดสัญลักษณ์บนรูปภาพ (รูปที่ ${index + 1})</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('photoMarkupBackdrop').remove()">×</button>
+        </div>
+
+        <div class="markup-toolbar">
+          <div class="markup-group">
+            <button type="button" class="tool-chip active" data-tool="circle" onclick="setMarkupTool('circle', this)">⭕ วงกลม</button>
+            <button type="button" class="tool-chip" data-tool="arrow" onclick="setMarkupTool('arrow', this)">↗️ ลูกศร</button>
+            <button type="button" class="tool-chip" data-tool="pen" onclick="setMarkupTool('pen', this)">✍️ ปากกา</button>
+          </div>
+          <div class="markup-group">
+            <button type="button" class="color-dot-btn active" style="background:#ef4444;" title="สีแดง (จุดเสี่ยง)" onclick="setMarkupColor('#ef4444', this)"></button>
+            <button type="button" class="color-dot-btn" style="background:#facc15;" title="สีเหลือง (เตือนระวัง)" onclick="setMarkupColor('#facc15', this)"></button>
+            <button type="button" class="color-dot-btn" style="background:#22c55e;" title="สีเขียว (ปลอดภัย/แก้ไขแล้ว)" onclick="setMarkupColor('#22c55e', this)"></button>
+          </div>
+          <div class="markup-group">
+            <button type="button" class="tool-chip" onclick="undoMarkupShape()">↩️ ย้อนกลับ</button>
+            <button type="button" class="tool-chip" onclick="clearMarkupShapes()">🗑️ ล้างทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="markup-canvas-wrap">
+          <canvas id="markupCanvas"></canvas>
+        </div>
+        <div style="font-size:12px; color:#64748b; margin-top:8px;">
+          💡 ใช้นิ้วลากหรือคลิกเมาส์ลากบนภาพเพื่อวงกลมหรือชี้ลูกศรตรงจุดที่ต้องการเน้น
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('photoMarkupBackdrop').remove()">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="saveMarkupToImage()">✓ บันทึกรูปที่วาดแล้ว</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const canvas = document.getElementById('markupCanvas');
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      markupState.baseImg = img;
+      redrawMarkupCanvas();
+      bindMarkupCanvasEvents(canvas);
+    };
+    img.src = item.dataUrl;
+  }
+
+  function setMarkupTool(tool, btnEl) {
+    markupState.tool = tool;
+    document.querySelectorAll('#photoMarkupBackdrop .tool-chip[data-tool]').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function setMarkupColor(color, btnEl) {
+    markupState.color = color;
+    document.querySelectorAll('#photoMarkupBackdrop .color-dot-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function undoMarkupShape() {
+    markupState.shapes.pop();
+    redrawMarkupCanvas();
+  }
+
+  function clearMarkupShapes() {
+    markupState.shapes = [];
+    redrawMarkupCanvas();
+  }
+
+  function getCanvasPointerPos(canvas, evt) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+  }
+
+  function bindMarkupCanvasEvents(canvas) {
+    const startDraw = (e) => {
+      e.preventDefault();
+      const pos = getCanvasPointerPos(canvas, e);
+      markupState.isDrawing = true;
+      markupState.startX = pos.x;
+      markupState.startY = pos.y;
+      markupState.currentPoints = [pos];
+    };
+    const moveDraw = (e) => {
+      if (!markupState.isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasPointerPos(canvas, e);
+      if (markupState.tool === 'pen') markupState.currentPoints.push(pos);
+      redrawMarkupCanvas(pos);
+    };
+    const endDraw = (e) => {
+      if (!markupState.isDrawing) return;
+      markupState.isDrawing = false;
+      const endPos = e.changedTouches ? getCanvasPointerPos(canvas, { touches: e.changedTouches }) : getCanvasPointerPos(canvas, e);
+      markupState.shapes.push({
+        tool: markupState.tool,
+        color: markupState.color,
+        x1: markupState.startX,
+        y1: markupState.startY,
+        x2: endPos.x,
+        y2: endPos.y,
+        points: [...markupState.currentPoints]
+      });
+      redrawMarkupCanvas();
+    };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+  }
+
+  function drawSingleShapeOnCtx(ctx, shape, lineWidth) {
+    ctx.save();
+    ctx.strokeStyle = shape.color;
+    ctx.fillStyle = shape.color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 4;
+
+    if (shape.tool === 'circle') {
+      const cx = (shape.x1 + shape.x2) / 2;
+      const cy = (shape.y1 + shape.y2) / 2;
+      const rx = Math.abs(shape.x2 - shape.x1) / 2;
+      const ry = Math.abs(shape.y2 - shape.y1) / 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, Math.max(rx, 4), Math.max(ry, 4), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (shape.tool === 'arrow') {
+      const dx = shape.x2 - shape.x1;
+      const dy = shape.y2 - shape.y1;
+      const angle = Math.atan2(dy, dx);
+      const headLen = Math.max(24, lineWidth * 4.5);
+      ctx.beginPath();
+      ctx.moveTo(shape.x1, shape.y1);
+      ctx.lineTo(shape.x2, shape.y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(shape.x2, shape.y2);
+      ctx.lineTo(shape.x2 - headLen * Math.cos(angle - Math.PI / 6), shape.y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(shape.x2 - headLen * Math.cos(angle + Math.PI / 6), shape.y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    } else if (shape.tool === 'pen' && shape.points && shape.points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(shape.points[0].x, shape.points[0].y);
+      for (let i = 1; i < shape.points.length; i++) ctx.lineTo(shape.points[i].x, shape.points[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function redrawMarkupCanvas(previewPos = null) {
+    const canvas = document.getElementById('markupCanvas');
+    if (!canvas || !markupState.baseImg) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(markupState.baseImg, 0, 0, canvas.width, canvas.height);
+    const strokeSize = Math.max(5, Math.round(Math.max(canvas.width, canvas.height) / 140));
+
+    markupState.shapes.forEach(s => drawSingleShapeOnCtx(ctx, s, strokeSize));
+    if (markupState.isDrawing && previewPos) {
+      drawSingleShapeOnCtx(ctx, {
+        tool: markupState.tool,
+        color: markupState.color,
+        x1: markupState.startX,
+        y1: markupState.startY,
+        x2: previewPos.x,
+        y2: previewPos.y,
+        points: markupState.currentPoints
+      }, strokeSize);
+    }
+  }
+
+  function saveMarkupToImage() {
+    const canvas = document.getElementById('markupCanvas');
+    if (!canvas) return;
+    const newDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const list = compressedImages[markupState.inputId] || [];
+    if (list[markupState.index]) {
+      list[markupState.index].dataUrl = newDataUrl;
+      renderMultiImagePreviews(markupState.inputId, markupState.wrapId, markupState.hintId);
+      showToast('✓ บันทึกวงกลม/ลูกศรลงบนรูปภาพแล้ว');
+    }
+    const backdrop = document.getElementById('photoMarkupBackdrop');
+    if (backdrop) backdrop.remove();
+  }
+
+  /* ==================== FORM & APP LOGIC ==================== */
   function updateFormByHazardCategory() {
     const cat = document.getElementById('hazardCategory').value;
     const isPositive = cat.includes('Safe Act') || cat.includes('Good Practice');
@@ -913,8 +1442,7 @@
       ctrlLabel.textContent = 'แนวทางป้องกันและควบคุมในระยะยาว';
       ctrlInput.placeholder = 'ระบุแนวทางป้องกันไม่ให้เกิดเหตุการณ์ซ้ำ (ถ้ามี)...';
       supLabel.textContent = 'ผู้ควบคุมงาน / ผู้รับผิดชอบ';
-      imgLabel.innerHTML = '<span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายก่อนการแก้ไข';
-
+      imgLabel.innerHTML = '<span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายประกอบ (สามารถกด ✏️ ชี้จุด/วาดวงกลมบนรูปได้)';
       if (cat.includes('Unsafe Act')) {
         labelEl.innerHTML = 'รายละเอียดการกระทำที่ไม่ปลอดภัย (Unsafe Act)<span class="required">*</span>';
         textareaEl.placeholder = 'อธิบายพฤติกรรมหรือการปฏิบัติงานที่ไม่ปลอดภัยที่ตรวจพบ...';
@@ -1011,11 +1539,7 @@
     const zonesFromMaster = areaData.filter(a => !section || a.section === section).map(a => a.areaName);
     const zonesFromReports = allRiskReports.filter(r => !section || r.section === section).map(r => r.areaName);
     const uniqueZones = [...new Set([...zonesFromMaster, ...zonesFromReports].filter(Boolean))];
-    uniqueZones.forEach(z => {
-      const opt = document.createElement('option');
-      opt.value = z;
-      zoneDatalist.appendChild(opt);
-    });
+    uniqueZones.forEach(z => { const opt = document.createElement('option'); opt.value = z; zoneDatalist.appendChild(opt); });
   }
 
   function loadFullSystemData(notify = false) {
@@ -1112,11 +1636,25 @@
 
   function renderMultiImagePreviews(inputId, wrapId, hintId) {
     const wrap = document.getElementById(wrapId), hintEl = document.getElementById(hintId), list = compressedImages[inputId] || [];
-    if (!list.length) { wrap.innerHTML = ''; wrap.style.display = 'none'; hintEl.textContent = `รองรับภาพจากกล้องมือถือ (สูงสุด ${MAX_MULTI_IMAGES} รูป) ระบบจะปรับขนาดให้อัตโนมัติ`; return; }
-    wrap.style.display = 'grid'; wrap.classList.add('multi-preview-grid');
-    wrap.innerHTML = list.map((item, idx) => `<div class="multi-preview-item"><img src="${escapeHtml(item.dataUrl)}" alt="รูปที่ ${idx + 1}" onclick="openImageLightbox('${escapeHtml(item.dataUrl)}', 'รูปที่ ${idx + 1}')"><button type="button" class="multi-remove-btn" onclick="removeSingleImage('${inputId}', '${wrapId}', '${hintId}', ${idx})">✕ ลบรูป ${idx + 1}</button></div>`).join('');
+    if (!list.length) {
+      wrap.innerHTML = '';
+      wrap.style.display = 'none';
+      hintEl.textContent = `รองรับภาพจากกล้องมือถือ (สูงสุด ${MAX_MULTI_IMAGES} รูป) เมื่อเลือกรูปแล้วสามารถกดปุ่ม ✏️ ชี้จุด/วาดรูป บนภาพได้`;
+      return;
+    }
+    wrap.style.display = 'grid';
+    wrap.classList.add('multi-preview-grid');
+    wrap.innerHTML = list.map((item, idx) => `
+      <div class="multi-preview-item">
+        <img src="${escapeHtml(item.dataUrl)}" alt="รูปที่ ${idx + 1}" onclick="openImageLightbox('${escapeHtml(item.dataUrl)}', 'รูปที่ ${idx + 1}')">
+        <div class="multi-item-actions">
+          <button type="button" class="multi-annotate-btn" onclick="openPhotoMarkupEditor('${inputId}', '${wrapId}', '${hintId}', ${idx})">✏️ ชี้จุด/วาด</button>
+          <button type="button" class="multi-remove-btn" onclick="removeSingleImage('${inputId}', '${wrapId}', '${hintId}', ${idx})">✕ ลบรูป</button>
+        </div>
+      </div>
+    `).join('');
     const totalKb = list.reduce((sum, item) => sum + Math.round((item.dataUrl.length * 3) / 4 / 1024), 0);
-    hintEl.textContent = `เลือกแล้ว ${list.length} / ${MAX_MULTI_IMAGES} รูป (ขนาดรวม ~${totalKb} KB)`;
+    hintEl.textContent = `เลือกแล้ว ${list.length} / ${MAX_MULTI_IMAGES} รูป (ขนาดรวม ~${totalKb} KB) — กดปุ่ม "✏️ ชี้จุด/วาด" เพื่อวงกลมหรือชี้ลูกศรได้`;
   }
 
   function removeSingleImage(inputId, wrapId, hintId, indexToRemove) {
@@ -1176,19 +1714,18 @@
 
   function submitRiskReport(event) {
     event.preventDefault();
+    const payload = buildCurrentFormPayload();
+    if (!navigator.onLine) {
+      if (saveCurrentFormToDraft(true)) {
+        showBoxMessage('formMessage', '📡 อุปกรณ์กำลังออฟไลน์ ระบบได้บันทึกข้อมูลเป็น "แบบร่าง (Offline Draft)" ไว้ในเครื่องให้แล้ว', 'success');
+      }
+      return;
+    }
+
     const btn = document.getElementById('saveRiskBtn'); hideBoxMessage('formMessage');
     btn.disabled = true; btn.textContent = 'กำลังบันทึกข้อมูล...';
-    const attachedImages = (compressedImages.beforeImage || []).map(item => ({ ...item }));
-    const firstImage = attachedImages[0] || null;
-    const sectionVal = document.getElementById('sectionSelect').value, zoneVal = document.getElementById('zoneInput').value.trim();
-    const payload = {
-      reportDateTime: document.getElementById('reportDateTime').value, reporter: document.getElementById('reporterSelect').value.trim(),
-      section: sectionVal, zone: zoneVal, areaId: [sectionVal, zoneVal].filter(Boolean).join(' / '),
-      locationDetail: document.getElementById('locationDetail').value.trim(), hazardCategory: document.getElementById('hazardCategory').value,
-      unsafeCondition: document.getElementById('unsafeCondition').value.trim(), potentialIncident: document.getElementById('potentialIncident').value.trim(),
-      longTermControl: document.getElementById('longTermControl').value.trim(), supervisor: document.getElementById('supervisorSelect').value.trim(),
-      beforeImage: firstImage, beforeImages: attachedImages
-    };
+    const firstImage = payload.beforeImage;
+
     callSafeTrackApi('saveRiskReport', payload).then(res => {
       btn.disabled = false; btn.textContent = 'บันทึกรายงาน';
       if (res && res.success) {
@@ -1199,8 +1736,17 @@
         setCurrentDateTime('reportDateTime'); updateZoneOptions(); updateFormByHazardCategory();
         loadFullSystemData(false); allHistoryData = [];
         if (res.summaryForLine) openLineShareModal(res.isPositive ? 'positive' : 'report', res.summaryForLine, firstImage);
-      } else showBoxMessage('formMessage', (res && res.message) || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
-    }).catch(err => { btn.disabled = false; btn.textContent = 'บันทึกรายงาน'; showBoxMessage('formMessage', 'เกิดข้อผิดพลาด: ' + getErrorMessage(err), 'error'); });
+      } else {
+        showBoxMessage('formMessage', (res && res.message) || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+      }
+    }).catch(err => {
+      btn.disabled = false; btn.textContent = 'บันทึกรายงาน';
+      if (saveCurrentFormToDraft(true)) {
+        showBoxMessage('formMessage', '⚠️ การเชื่อมต่อขัดข้อง ระบบได้สำรองข้อมูลเป็น "แบบร่าง (Offline Draft)" ไว้ในเครื่องให้เรียบร้อยแล้ว', 'success');
+      } else {
+        showBoxMessage('formMessage', 'เกิดข้อผิดพลาด: ' + getErrorMessage(err), 'error');
+      }
+    });
   }
 
   function openLineShareModal(type, info, localImageObj = null) {
@@ -1446,7 +1992,7 @@
                 <rect x="22" y="65" width="176" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
                 <text x="27" y="77" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">รายละเอียดจุดเสี่ยง หรือ Safe Act...</text>
                 <rect x="22" y="90" width="96" height="36" rx="6" fill="#e6f7f6" stroke="#0e9f9a" stroke-width="1.3" stroke-dasharray="3,2"/>
-                <text x="70" y="106" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8.5" font-weight="700" fill="#087d79">📷 ถ่ายรูปประกอบ</text>
+                <text x="70" y="106" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8.5" font-weight="700" fill="#087d79">📷 ถ่ายรูป + ✏️ วาดจุด</text>
                 <text x="70" y="118" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="7.5" fill="#087d79">(สูงสุด 6 รูป)</text>
                 <rect x="128" y="95" width="70" height="26" rx="7" fill="#0e9f9a"/>
                 <text x="163" y="111.5" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">บันทึก</text>
@@ -1457,7 +2003,7 @@
                 <span class="guide-step-num">1</span>
                 <span class="guide-step-title">แจ้งความเสี่ยง / สังเกตการณ์เชิงบวก</span>
               </div>
-              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่หลัก โซน (Zone) ประเภทการรายงาน (Unsafe Act / Unsafe Condition / Safe Act) กรอกรายละเอียด และแนบรูปได้สูงสุด 6 รูป</div>
+              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่ โซน (Zone) ประเภทการรายงาน แนบรูปและวาดวงกลม/ลูกศรชี้จุดเสี่ยงได้สูงสุด 6 รูป (รองรับโหมด Offline Draft)</div>
             </div>
           </div>
 
