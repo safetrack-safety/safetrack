@@ -502,27 +502,54 @@
     .guide-step-desc { font-size: 13px; color: #475569; line-height: 1.5; }
 
     .mobile-header { display: none; }
+    .mobile-bottom-nav { display: none; }
     @media (max-width: 992px) {
       .sidebar { display: none; }
       .topbar { display: none; }
       .mobile-header {
         display: block; position: sticky; top: 0; z-index: 30;
         background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-        color: #fff; padding: 12px 16px 10px; box-shadow: 0 4px 16px rgba(14, 31, 51, 0.18);
+        color: #fff; padding: 11px 14px; box-shadow: 0 4px 16px rgba(14, 31, 51, 0.18);
       }
-      .mobile-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+      .mobile-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-box { width: 38px; height: 38px; border-radius: 10px; }
       .mobile-brand .brand-title { font-size: 16px; white-space: nowrap; }
-      .mobile-brand .brand-subtitle { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
-      .mobile-nav-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-      .mobile-nav-scroll::-webkit-scrollbar { display: none; }
-      .mobile-nav-scroll .nav-item { flex: 0 0 auto; width: auto; padding: 8px 12px; font-size: 12.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
-      .mobile-nav-scroll .nav-item.active { background: var(--teal); transform: none; }
-      .content-area { padding: 16px 14px 96px; }
+      .mobile-brand .brand-subtitle { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+
+      .mobile-bottom-nav {
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: #ffffff; border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 18px rgba(14, 31, 51, 0.10);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-bottom-nav .nav-item {
+        position: relative; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 3px;
+        padding: 6px 2px; border-radius: 10px; background: transparent;
+        color: var(--muted); font-size: 11px; font-weight: 600;
+        text-align: center; transform: none;
+      }
+      .mobile-bottom-nav .nav-item svg { width: 20px; height: 20px; opacity: 0.85; }
+      .mobile-bottom-nav .nav-item:hover { background: var(--surface-soft); color: var(--navy); transform: none; }
+      .mobile-bottom-nav .nav-item.active {
+        background: var(--teal-soft); color: var(--teal-dark);
+        font-weight: 700; box-shadow: none;
+      }
+      .mobile-bottom-nav .nav-item.active svg { color: var(--teal-dark); opacity: 1; }
+      .mobile-bottom-nav .mobile-nav-badge {
+        position: absolute; top: 3px; right: 14%;
+        background: var(--orange); color: #fff; font-size: 10px; font-weight: 700;
+        padding: 1px 5px; border-radius: 999px; min-width: 17px; line-height: 1.3;
+        display: none;
+      }
+      .mobile-bottom-nav .mobile-nav-badge.show { display: inline-block; }
+
+      .content-area { padding: 16px 14px 124px; }
       .dashboard-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .dashboard-chart-grid, .dashboard-table-grid, .report-filters, .history-filter-grid, .history-stats, .ba-image-grid { grid-template-columns: 1fr; }
-      .fab-add-report { right: 16px; bottom: 18px; padding: 12px 16px; font-size: 13px; }
+      .fab-add-report { right: 16px; bottom: 78px; padding: 11px 16px; font-size: 13px; }
     }
     @media (max-width: 640px) {
       .form-grid, .detail-grid { grid-template-columns: 1fr; }
@@ -594,13 +621,6 @@
           <span class="net-status-pill online" id="mobileNetPill">● ออนไลน์</span>
           <button type="button" class="btn btn-secondary btn-small" onclick="openUserGuideModal(true)">คู่มือ</button>
         </div>
-      </div>
-      <div class="mobile-nav-scroll">
-        <button type="button" class="nav-item active" data-page="dashboard"><span>Dashboard</span></button>
-        <button type="button" class="nav-item" data-page="add-report"><span>แจ้งความเสี่ยง</span></button>
-        <button type="button" class="nav-item" data-page="reports"><span>รายการทั้งหมด</span></button>
-        <button type="button" class="nav-item" data-page="corrections"><span>บันทึกผลแก้ไข</span></button>
-        <button type="button" class="nav-item" data-page="history"><span>ประวัติ</span></button>
       </div>
     </div>
 
@@ -897,6 +917,31 @@
   </div>
 </div>
 
+<nav class="mobile-bottom-nav" aria-label="เมนูหลักบนมือถือ">
+  <button type="button" class="nav-item active" data-page="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>ภาพรวม</span>
+  </button>
+  <button type="button" class="nav-item" data-page="add-report">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+    <span>แจ้งเสี่ยง</span>
+    <span class="mobile-nav-badge" id="mobileDraftBadge">0</span>
+  </button>
+  <button type="button" class="nav-item" data-page="reports">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    <span>รายการ</span>
+  </button>
+  <button type="button" class="nav-item" data-page="corrections">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>แก้ไข</span>
+    <span class="mobile-nav-badge" id="mobilePendingBadge">0</span>
+  </button>
+  <button type="button" class="nav-item" data-page="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    <span>ประวัติ</span>
+  </button>
+</nav>
+
 <script>
   const BRAND_CONFIG = { systemName: "SafeTrack", companyName: "บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์", logoUrl: "logo.png" };
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbywcLywRUL0FxpIzg9iandl1xoyysHRJ4h7wmJ-YAXwLmceaJLPLoCJXQ-dlCiEo83I/exec";
@@ -1060,10 +1105,15 @@
     const listEl = document.getElementById('offlineDraftList');
     const countEl = document.getElementById('draftBoxCount');
     const navBadge = document.getElementById('draftNavBadge');
+    const mDraftBadge = document.getElementById('mobileDraftBadge');
 
     if (navBadge) {
       navBadge.textContent = drafts.length;
       navBadge.classList.toggle('show', drafts.length > 0);
+    }
+    if (mDraftBadge) {
+      mDraftBadge.textContent = drafts.length;
+      mDraftBadge.classList.toggle('show', drafts.length > 0);
     }
     if (!box || !listEl) return;
     if (drafts.length === 0) {
@@ -1554,8 +1604,9 @@
       dashboardSummaryCache = res.summary || {};
       const pendingCount = Number(dashboardSummaryCache.pendingReports || 0);
       const badge = document.getElementById('pendingNavBadge');
-      badge.textContent = pendingCount;
-      badge.classList.toggle('show', pendingCount > 0);
+      if (badge) { badge.textContent = pendingCount; badge.classList.toggle('show', pendingCount > 0); }
+      const mPendingBadge = document.getElementById('mobilePendingBadge');
+      if (mPendingBadge) { mPendingBadge.textContent = pendingCount; mPendingBadge.classList.toggle('show', pendingCount > 0); }
       populateDashboardMonthFilter(allRiskReports);
       applyDashboardPeriodFilter();
       updateZoneOptions();
