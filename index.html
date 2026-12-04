@@ -1411,9 +1411,110 @@
 
   function openUserGuideModal(forceShow = false) {
     if (!forceShow && localStorage.getItem('safetrack_guide_seen_v1') === 'true') return;
-    const existing = document.getElementById('userGuideBackdrop'); if (existing) existing.remove();
-    const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop'; backdrop.id = 'userGuideBackdrop';
-    backdrop.innerHTML = `<div class="modal-box"><div class="modal-header"><h3 class="modal-title">คู่มือการใช้งาน ${escapeHtml(BRAND_CONFIG.systemName)}</h3><button type="button" class="modal-close" onclick="document.getElementById('userGuideBackdrop').remove()">×</button></div><p style="font-size:13.5px; color:#475569;">1. แจ้งความเสี่ยง หรือบันทึกการปฏิบัติงานที่ปลอดภัยดีเยี่ยม (Safe Act)<br>2. แชร์แจ้งเตือนหรือคำชมเข้ากลุ่ม LINE<br>3. บันทึกผลแก้ไข Before/After และกรองดูสถิติบน Dashboard</p><div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;"><label style="font-size:13px;"><input type="checkbox" id="dontShowGuideAgain" checked onchange="if(this.checked)localStorage.setItem('safetrack_guide_seen_v1','true')"> ไม่ต้องแสดงอีก</label><button type="button" class="btn btn-primary" onclick="document.getElementById('userGuideBackdrop').remove()">เข้าใจแล้ว</button></div></div>`;
+    const existing = document.getElementById('userGuideBackdrop');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'userGuideBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(680px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e9f9a" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            คู่มือการใช้งาน ${escapeHtml(BRAND_CONFIG.systemName)}
+          </h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('userGuideBackdrop').remove()">×</button>
+        </div>
+        <div style="font-size:13.5px; color:#64768a; margin-bottom:6px;">
+          ขั้นตอนการใช้งานระบบรายงานและติดตามการแก้ไขความเสี่ยงในการทำงาน 4 ขั้นตอนหลัก
+        </div>
+
+        <div class="guide-step-list">
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 156 104" width="156" height="104">
+                <rect width="156" height="104" fill="#fff8eb"/>
+                <polygon points="78,18 114,82 42,82" fill="#f39200" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="78" y1="38" x2="78" y2="60" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="78" cy="70" r="3.2" fill="#fff"/>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">1</span>
+                <span class="guide-step-title">แจ้งความเสี่ยง / สังเกตการณ์เชิงบวก</span>
+              </div>
+              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่หลัก โซน (Zone) ประเภทการรายงาน (Unsafe Act / Unsafe Condition / Safe Act) กรอกรายละเอียด พร้อมถ่ายรูปประกอบได้สูงสุด 6 รูป</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 156 104" width="156" height="104">
+                <rect width="156" height="104" fill="#ecfdf5"/>
+                <rect x="34" y="20" width="88" height="56" rx="14" fill="#06c755"/>
+                <polygon points="56,74 48,88 70,76" fill="#06c755"/>
+                <text x="78" y="54" text-anchor="middle" font-family="Prompt, sans-serif" font-size="18" font-weight="700" fill="#fff">LINE</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">2</span>
+                <span class="guide-step-title">แชร์แจ้งเตือนเข้ากลุ่ม LINE</span>
+              </div>
+              <div class="guide-step-desc">เมื่อบันทึกสำเร็จ ระบบจะสรุปข้อความให้อัตโนมัติ สามารถกด <strong>ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</strong> เพื่อแจ้งผู้รับผิดชอบได้ทันที</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 156 104" width="156" height="104">
+                <rect width="156" height="104" fill="#f0fdfa"/>
+                <rect x="20" y="22" width="48" height="60" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+                <text x="44" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">BEFORE</text>
+                <path d="M72 52 L84 52 M80 47 L85 52 L80 57" stroke="#0e9f9a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <rect x="88" y="22" width="48" height="60" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+                <text x="112" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">AFTER</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">3</span>
+                <span class="guide-step-title">ตรวจสอบและบันทึกผลแก้ไข (Before / After)</span>
+              </div>
+              <div class="guide-step-desc">เข้าเมนู <strong>บันทึกผลแก้ไข</strong> เลือกรายการที่ดำเนินการแก้ไขแล้ว แนบภาพหลังแก้ไข และกดยืนยันเพื่อปิดงาน</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 156 104" width="156" height="104">
+                <rect width="156" height="104" fill="#eff6ff"/>
+                <rect x="34" y="54" width="16" height="30" rx="4" fill="#142b45"/>
+                <rect x="58" y="38" width="16" height="46" rx="4" fill="#0e9f9a"/>
+                <rect x="82" y="26" width="16" height="58" rx="4" fill="#f39200"/>
+                <rect x="106" y="44" width="16" height="40" rx="4" fill="#1b8a5a"/>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">4</span>
+                <span class="guide-step-title">ติดตามสถิติ Dashboard และส่งออกรายงาน</span>
+              </div>
+              <div class="guide-step-desc">กรองดูสถิติรายเดือนและรายประเภทบนหน้า <strong>Dashboard</strong> พิมพ์รายงาน A4 หรือส่งออกเป็นไฟล์ <strong>Excel (.xlsx)</strong> ได้ในเมนูรายการทั้งหมด</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0;">
+          <label style="font-size:13px; margin:0; cursor:pointer; color:#475569;">
+            <input type="checkbox" id="dontShowGuideAgain" ${localStorage.getItem('safetrack_guide_seen_v1') === 'true' ? 'checked' : ''} onchange="localStorage.setItem('safetrack_guide_seen_v1', this.checked ? 'true' : 'false')"> ไม่ต้องแสดงอัตโนมัติในครั้งถัดไป
+          </label>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('userGuideBackdrop').remove()">เริ่มใช้งานระบบ</button>
+        </div>
+      </div>
+    `;
     document.body.appendChild(backdrop);
   }
 
