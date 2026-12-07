@@ -738,7 +738,7 @@
             </div>
             <div>
               <div style="font-family:var(--font-display); font-size:17px; font-weight:700;">แผงควบคุมผู้ดูแลระบบ (Admin Panel)</div>
-              <div style="font-size:12.5px; opacity:0.88;">ตรวจสอบ แก้ไข ลบข้อมูลรายงาน และจัดการรายชื่อ จป. / พื้นที่หลัก (Section) ในชีตอย่างสมบูรณ์</div>
+              <div style="font-size:12.5px; opacity:0.88;">ตรวจสอบ แก้ไข ลบข้อมูลรายงาน และจัดการรายชื่อผู้รายงาน / พื้นที่หลัก (Section) ในชีตอย่างสมบูรณ์</div>
             </div>
           </div>
           <button type="button" class="btn btn-secondary btn-small" onclick="logoutAdminMode()">ออกจากแผงแอดมิน</button>
@@ -746,7 +746,7 @@
 
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-admintab="reports" onclick="switchAdminTab('reports', this)">📋 จัดการรายงาน (แก้ไข / ลบ)</button>
-          <button type="button" class="admin-tab-btn" data-admintab="users" onclick="switchAdminTab('users', this)">👷 จัดการรายชื่อผู้รายงาน (จป.)</button>
+          <button type="button" class="admin-tab-btn" data-admintab="users" onclick="switchAdminTab('users', this)">👷 จัดการรายชื่อผู้รายงาน</button>
           <button type="button" class="admin-tab-btn" data-admintab="areas" onclick="switchAdminTab('areas', this)">📍 จัดการพื้นที่หลัก (Section) / โซน (Zone)</button>
         </div>
 
@@ -767,19 +767,19 @@
           </div>
         </div>
 
-        <!-- TAB 2: จัดการรายชื่อผู้รายงาน (จป.) -->
+        <!-- TAB 2: จัดการรายชื่อผู้รายงาน -->
         <div class="admin-tab-pane" id="adminPane-users">
           <div class="card">
-            <h2 class="card-title">เพิ่ม / ลบ รายชื่อผู้รายงาน (จป. / ผู้ช่วย จป.)</h2>
-            <div class="card-description">รายชื่อนี้จะแสดงเป็นตัวเลือกอัตโนมัติในช่องผู้รายงานและผู้ตรวจสอบ</div>
+            <h2 class="card-title">เพิ่ม / ลบ รายชื่อผู้รายงาน</h2>
+            <div class="card-description">รายชื่อนี้จะแสดงเป็นตัวเลือกอัตโนมัติในช่องชื่อผู้รายงานและผู้ตรวจสอบ</div>
             <div class="form-grid" style="margin-bottom:14px;">
               <div class="form-group">
                 <label for="adminNewUserName">ชื่อ - นามสกุล<span class="required">*</span></label>
-                <input type="text" id="adminNewUserName" placeholder="เช่น นายสมชาย ใจดี (จป.วิชาชีพ)">
+                <input type="text" id="adminNewUserName" placeholder="เช่น นายสมชาย ใจดี">
               </div>
               <div class="form-group">
                 <label for="adminNewUserRole">ตำแหน่ง / บทบาท</label>
-                <input type="text" id="adminNewUserRole" value="จป. / ผู้ช่วย จป." placeholder="เช่น จป.วิชาชีพ, ผู้ช่วย จป., วิศวกรสนาม">
+                <input type="text" id="adminNewUserRole" placeholder="เช่น จป.วิชาชีพ, ผู้ช่วย จป., วิศวกรสนาม, โฟร์แมน">
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-small" id="adminAddUserBtn" onclick="submitAdminAddUser()">+ เพิ่มรายชื่อเข้าระบบ</button>
@@ -902,8 +902,8 @@
                 <input type="datetime-local" id="reportDateTime" required>
               </div>
               <div class="form-group">
-                <label for="reporterSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>ชื่อผู้รายงาน (จป. / ผู้ช่วย จป.)<span class="required">*</span></label>
-                <input type="text" id="reporterSelect" list="userListDatalist" placeholder="พิมพ์ชื่อผู้รายงาน (จป. / ผู้ช่วย จป.)" required>
+                <label for="reporterSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>ชื่อผู้รายงาน<span class="required">*</span></label>
+                <input type="text" id="reporterSelect" list="userListDatalist" placeholder="พิมพ์ชื่อผู้รายงาน" required>
               </div>
               <div class="form-group">
                 <label for="sectionSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>พื้นที่หลัก (Section)<span class="required">*</span></label>
@@ -1039,7 +1039,7 @@
             <div class="card-header-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
             <h2 class="card-title">แบบบันทึกผลการแก้ไข</h2>
           </div>
-          <div class="card-description">บันทึกผลหลังจาก จป. ตรวจสอบการดำเนินการแก้ไขในพื้นที่แล้ว</div>
+          <div class="card-description">บันทึกผลหลังจากตรวจสอบการดำเนินการแก้ไขในพื้นที่แล้ว</div>
           <div id="correctionMessage" class="message"></div>
 
           <form id="correctionForm">
@@ -1047,7 +1047,7 @@
               <div class="form-group"><label for="correctionDateTime">วันและเวลาที่ตรวจสอบผลการแก้ไข<span class="required">*</span></label><input type="datetime-local" id="correctionDateTime" required></div>
               <div class="form-group"><label for="correctedBy">ผู้ปฏิบัติงานแก้ไข (คนงาน / ผู้รับเหมา)<span class="required">*</span></label><input type="text" id="correctedBy" placeholder="ระบุชื่อผู้ที่ลงมือแก้ไข" required></div>
               <div class="form-group full"><label for="correctionDetail">รายละเอียดผลการแก้ไข<span class="required">*</span></label><textarea id="correctionDetail" placeholder="อธิบายว่ามีการแก้ไขอย่างไร และผลการตรวจสอบเป็นอย่างไร..." required></textarea></div>
-              <div class="form-group full"><label for="correctionRecordedBy">ผู้ตรวจสอบและบันทึกผล (จป. / ผู้ช่วย จป.)<span class="required">*</span></label><input type="text" id="correctionRecordedBy" list="userListDatalist" placeholder="พิมพ์ชื่อผู้ตรวจสอบและบันทึกผล (จป. / ผู้ช่วย จป.)" required></div>
+              <div class="form-group full"><label for="correctionRecordedBy">ผู้ตรวจสอบและบันทึกผล<span class="required">*</span></label><input type="text" id="correctionRecordedBy" list="userListDatalist" placeholder="พิมพ์ชื่อผู้ตรวจสอบและบันทึกผล" required></div>
               <div class="form-group full">
                 <label>ภาพถ่ายหลังการแก้ไข (สามารถกด ✏️ ชี้จุด/วาดรูป บนภาพได้)</label>
                 <div class="upload-box">
@@ -1141,7 +1141,7 @@
     reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา กรองประเภท ดูรายละเอียด Before/After ส่งออก Excel และพิมพ์รายงาน' },
     corrections: { title: 'บันทึกผลการแก้ไข', subtitle: 'ตรวจสอบและบันทึกผลการแก้ไขความเสี่ยง' },
     history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' },
-    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน (จป.) และพื้นที่หลัก (Section) / โซน' }
+    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน และพื้นที่หลัก (Section) / โซน' }
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1517,6 +1517,7 @@
       if (res && res.success) {
         showToast(res.message || 'เพิ่มรายชื่อสำเร็จ');
         nameInput.value = '';
+        roleInput.value = '';
         loadMasterData();
       } else {
         showToast((res && res.message) || 'เพิ่มรายชื่อไม่สำเร็จ', 'error');
@@ -2418,10 +2419,10 @@
   function openLineShareModal(type, info, localImageObj = null) {
     const existing = document.getElementById('lineShareBackdrop'); if (existing) existing.remove();
     const defaultMessageText = type === 'positive'
-      ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก (จป.): ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
+      ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
       : type === 'report'
       ? `⚠️ [แจ้งพบความเสี่ยง - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียด: ${info.unsafeCondition}\nผู้รับผิดชอบ: ${info.supervisor}\nผู้รายงาน: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
-      : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ (จป.): ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
+      : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ: ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
 
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';
@@ -2812,7 +2813,7 @@
                 <span class="guide-step-num">4</span>
                 <span class="guide-step-title">Dashboard, ส่งออกรายงาน และโหมดแอดมิน</span>
               </div>
-              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อ จป. กับพื้นที่หลัก (Section)</div>
+              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อผู้รายงานกับพื้นที่หลัก (Section)</div>
             </div>
           </div>
         </div>
