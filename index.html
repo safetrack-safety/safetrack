@@ -121,6 +121,75 @@
     }
     .net-status-pill.online { background: var(--success-soft); color: var(--success); border: 1px solid #b7e4cf; }
     .net-status-pill.offline { background: var(--warning-soft); color: #b45309; border: 1px solid #fcd34d; }
+
+    /* Admin Header Button & Banner */
+    .admin-header-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-family: var(--font-display); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    }
+    .admin-header-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .admin-header-btn.desktop {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+    }
+    .admin-header-btn.desktop:hover { background: var(--navy-light); }
+    .admin-header-btn.is-admin {
+      background: var(--orange) !important; color: #fff !important; border-color: var(--orange) !important;
+    }
+
+    .admin-banner {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 16px 20px;
+      margin-bottom: 18px; display: flex; justify-content: space-between;
+      align-items: center; gap: 14px; flex-wrap: wrap;
+      box-shadow: 0 8px 20px rgba(6, 95, 70, 0.22);
+    }
+    .admin-banner-left { display: flex; align-items: center; gap: 12px; }
+    .admin-gear-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16); display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .admin-tab-btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy); font-family: var(--font-display);
+      font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .admin-tab-btn.active {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(20, 43, 69, 0.2);
+    }
+    .admin-tab-pane { display: none; }
+    .admin-tab-pane.active { display: block; }
+    .admin-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .admin-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-soft); border: 1px solid #cbd5e1;
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--navy);
+    }
+    .admin-chip-del {
+      border: none; background: #fee2e2; color: #b91c1c;
+      width: 22px; height: 22px; border-radius: 999px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .admin-chip-del:hover { background: #fecaca; }
+    .btn-edit-pill {
+      background: #fef9c3; color: #854d0e; border: 1px solid #fde047;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      font-family: var(--font-display); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-edit-pill:hover { background: #fef08a; }
+    .btn-del-pill {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      font-family: var(--font-display); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-del-pill:hover { background: #fecaca; }
+
     .content-area { padding: 24px 28px 88px; max-width: 1320px; width: 100%; margin: 0 auto; }
 
     /* Offline Banner & Draft Box */
@@ -237,7 +306,7 @@
       background: var(--surface-soft); color: var(--navy); font-weight: 700;
       text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); white-space: nowrap;
     }
-    table.dashboard-data-table td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; color: var(--text); vertical-align: top; }
+    table.dashboard-data-table td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; color: var(--text); vertical-align: middle; }
     table.dashboard-data-table tr:hover td { background: #f8fbfc; }
     table.dashboard-data-table th.num, table.dashboard-data-table td.num {
       text-align: right; font-family: var(--font-display); font-weight: 600;
@@ -249,7 +318,7 @@
     label { font-size: 13.5px; font-weight: 600; margin-bottom: 7px; color: var(--navy); display: flex; align-items: center; gap: 6px; }
     .label-icon { color: var(--teal-dark); display: inline-flex; align-items: center; }
     .required { color: var(--danger); margin-left: 2px; }
-    input[type="text"], input[type="search"], input[type="datetime-local"], select, textarea {
+    input[type="text"], input[type="password"], input[type="search"], input[type="datetime-local"], select, textarea {
       width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
       font-size: 14.5px; font-family: var(--font-body); background: #fff; color: var(--text);
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -338,6 +407,8 @@
     .btn-excel:hover:not(:disabled) { background: #165834; transform: translateY(-1px); }
     .btn-orange { background: linear-gradient(135deg, var(--orange) 0%, #d97706 100%); color: #fff; box-shadow: 0 4px 12px rgba(243, 146, 0, 0.25); }
     .btn-orange:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
     .btn-small { padding: 7px 13px; font-size: 12.5px; border-radius: 8px; }
 
     .message { padding: 13px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; display: none; }
@@ -464,10 +535,13 @@
       border-radius: 8px; font-size: 18px; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .line-preview-box {
-      background: #f4f7f5; border: 1px solid #d7e2dc; border-radius: 10px;
-      padding: 14px; font-size: 13px; white-space: pre-wrap; color: #1c2833;
-      margin-bottom: 14px; max-height: 250px; overflow-y: auto;
+    .line-edit-textarea {
+      width: 100%; min-height: 220px; background: #f8fafc; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; padding: 13px; font-size: 13.5px; font-family: var(--font-body);
+      color: #1c2833; line-height: 1.55; margin-bottom: 14px; resize: vertical;
+    }
+    .line-edit-textarea:focus {
+      outline: none; border-color: #06c755; background: #fff; box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.16);
     }
     .line-tip-box {
       background: #fff8eb; border: 1px solid #fde2a7; color: #8a5300;
@@ -509,13 +583,13 @@
       .mobile-header {
         display: block; position: sticky; top: 0; z-index: 30;
         background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-        color: #fff; padding: 11px 14px; box-shadow: 0 4px 16px rgba(14, 31, 51, 0.18);
+        color: #fff; padding: 11px 12px; box-shadow: 0 4px 16px rgba(14, 31, 51, 0.18);
       }
-      .mobile-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-      .mobile-brand .brand-logo-box { width: 38px; height: 38px; border-radius: 10px; }
-      .mobile-brand .brand-title { font-size: 16px; white-space: nowrap; }
-      .mobile-brand .brand-subtitle { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+      .mobile-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .mobile-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .mobile-brand .brand-logo-box { width: 36px; height: 36px; border-radius: 10px; }
+      .mobile-brand .brand-title { font-size: 15.5px; white-space: nowrap; }
+      .mobile-brand .brand-subtitle { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px; }
 
       .mobile-bottom-nav {
         display: grid; grid-template-columns: repeat(5, 1fr);
@@ -600,7 +674,10 @@
       <button type="button" class="nav-item" data-page="history">
         <span class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>ประวัติการดำเนินงาน</span></span>
       </button>
-      <div class="nav-label" style="margin-top:10px;">ช่วยเหลือ</div>
+      <div class="nav-label" style="margin-top:10px;">ผู้ดูแลระบบ &amp; ช่วยเหลือ</div>
+      <button type="button" class="nav-item" id="sidebarAdminNavBtn" onclick="handleAdminButtonClick()">
+        <span class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="sidebarAdminNavText">แอดมิน (Admin)</span></span>
+      </button>
       <button type="button" class="nav-item" onclick="openUserGuideModal(true)">
         <span class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>คู่มือการใช้งาน</span></span>
       </button>
@@ -619,8 +696,11 @@
           </div>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
-          <span class="net-status-pill online" id="mobileNetPill">● ออนไลน์</span>
-          <button type="button" class="btn btn-secondary btn-small" onclick="openUserGuideModal(true)">คู่มือ</button>
+          <button type="button" class="admin-header-btn" id="mobileAdminBtn" onclick="handleAdminButtonClick()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="mobileAdminBtnText">แอดมิน</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-small" style="padding:6px 10px;" onclick="openUserGuideModal(true)">คู่มือ</button>
         </div>
       </div>
     </div>
@@ -633,6 +713,10 @@
       <div class="topbar-right">
         <span class="net-status-pill online" id="desktopNetPill">● ออนไลน์</span>
         <div class="company-pill"><span class="company-dot"></span><span id="topbarCompanyName">บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์</span></div>
+        <button type="button" class="admin-header-btn desktop" id="desktopAdminBtn" onclick="handleAdminButtonClick()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="desktopAdminBtnText">แอดมิน (Admin)</span>
+        </button>
       </div>
     </header>
 
@@ -645,6 +729,91 @@
         <button type="button" class="btn btn-orange btn-small" onclick="switchPage('add-report')">ไปหน้าบันทึกแบบร่าง</button>
       </div>
 
+      <!-- ==================== SECTION: ADMIN PANEL ==================== -->
+      <section class="section" id="page-admin">
+        <div class="admin-banner">
+          <div class="admin-banner-left">
+            <div class="admin-gear-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display); font-size:17px; font-weight:700;">แผงควบคุมผู้ดูแลระบบ (Admin Panel)</div>
+              <div style="font-size:12.5px; opacity:0.88;">ตรวจสอบ แก้ไข ลบข้อมูลรายงาน และจัดการรายชื่อ จป. / พื้นที่ในชีตอย่างสมบูรณ์</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" onclick="logoutAdminMode()">ออกจากแผงแอดมิน</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" data-admintab="reports" onclick="switchAdminTab('reports', this)">📋 จัดการรายงาน (แก้ไข / ลบ)</button>
+          <button type="button" class="admin-tab-btn" data-admintab="users" onclick="switchAdminTab('users', this)">👷 จัดการรายชื่อผู้รายงาน (จป.)</button>
+          <button type="button" class="admin-tab-btn" data-admintab="areas" onclick="switchAdminTab('areas', this)">📍 จัดการพื้นที่หลัก / โซน (Zone)</button>
+        </div>
+
+        <!-- TAB 1: จัดการรายงาน -->
+        <div class="admin-tab-pane active" id="adminPane-reports">
+          <div class="card">
+            <div class="list-toolbar">
+              <div>
+                <h2 class="card-title">รายการข้อมูลทั้งหมดในระบบ (สิทธิ์แอดมิน)</h2>
+                <div class="card-description" style="margin-bottom:0">สามารถกด "แก้ไข" เพื่อปรับแก้ข้อความ/สถานะ หรือกด "ลบ" เพื่อลบรายการทดสอบออกจากชีต</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-small" onclick="loadFullSystemData(true)">↻ รีเฟรชข้อมูล</button>
+            </div>
+            <div style="margin-bottom:14px;">
+              <input type="search" id="adminReportSearch" placeholder="ค้นหารหัสรายงาน, พื้นที่/โซน, ผู้รายงาน หรือรายละเอียด..." oninput="renderAdminReportsTable()">
+            </div>
+            <div class="table-responsive" id="adminReportsTableWrap">กำลังโหลดข้อมูล...</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: จัดการรายชื่อผู้รายงาน (จป.) -->
+        <div class="admin-tab-pane" id="adminPane-users">
+          <div class="card">
+            <h2 class="card-title">เพิ่ม / ลบ รายชื่อผู้รายงาน (จป. / ผู้ช่วย จป.)</h2>
+            <div class="card-description">รายชื่อนี้จะแสดงเป็นตัวเลือกอัตโนมัติในช่องผู้รายงานและผู้ตรวจสอบ</div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="form-group">
+                <label for="adminNewUserName">ชื่อ - นามสกุล<span class="required">*</span></label>
+                <input type="text" id="adminNewUserName" placeholder="เช่น นายสมชาย ใจดี (จป.วิชาชีพ)">
+              </div>
+              <div class="form-group">
+                <label for="adminNewUserRole">ตำแหน่ง / บทบาท</label>
+                <input type="text" id="adminNewUserRole" value="จป. / ผู้ช่วย จป." placeholder="เช่น จป.วิชาชีพ, ผู้ช่วย จป., วิศวกรสนาม">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-small" id="adminAddUserBtn" onclick="submitAdminAddUser()">+ เพิ่มรายชื่อเข้าระบบ</button>
+
+            <div class="detail-section-title" style="margin-top:22px;">รายชื่อที่มีอยู่ในระบบปัจจุบัน (<span id="adminUserCount">0</span> คน)</div>
+            <div class="admin-chip-list" id="adminUserChipList">กำลังโหลดรายชื่อ...</div>
+          </div>
+        </div>
+
+        <!-- TAB 3: จัดการพื้นที่หลัก / โซน -->
+        <div class="admin-tab-pane" id="adminPane-areas">
+          <div class="card">
+            <h2 class="card-title">เพิ่ม / ลบ พื้นที่หลัก และ โซน (Zone)</h2>
+            <div class="card-description">กำหนดพื้นที่หลักและโซนย่อยเพื่อให้เลือกใช้งานในแบบฟอร์มได้รวดเร็ว</div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="form-group">
+                <label for="adminNewSection">พื้นที่หลัก<span class="required">*</span></label>
+                <input type="text" id="adminNewSection" list="adminSectionDatalist" placeholder="เช่น อาคาร A, งานโครงสร้าง, คลังพัสดุ">
+                <datalist id="adminSectionDatalist"></datalist>
+              </div>
+              <div class="form-group">
+                <label for="adminNewZone">ชื่อโซน (Zone)<span class="required">*</span></label>
+                <input type="text" id="adminNewZone" placeholder="เช่น Zone 1, ชั้น 2, จุดจอดเครน">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-small" id="adminAddAreaBtn" onclick="submitAdminAddArea()">+ เพิ่มพื้นที่ / โซน เข้าระบบ</button>
+
+            <div class="detail-section-title" style="margin-top:22px;">รายการพื้นที่และโซนในระบบ (<span id="adminAreaCount">0</span> รายการ)</div>
+            <div class="admin-chip-list" id="adminAreaChipList">กำลังโหลดพื้นที่...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION: DASHBOARD ==================== -->
       <section class="section active" id="page-dashboard">
         <div class="dashboard-toolbar">
           <div class="dashboard-filter-wrap">
@@ -702,6 +871,7 @@
         </div>
       </section>
 
+      <!-- ==================== SECTION: ADD REPORT ==================== -->
       <section class="section" id="page-add-report">
         <div class="draft-box" id="offlineDraftBox">
           <div class="draft-box-header">
@@ -793,6 +963,7 @@
           </form>
         </div>
       </section>
+      <!-- ==================== SECTION: REPORTS ==================== -->
       <section class="section" id="page-reports">
         <div class="card">
           <div class="list-toolbar">
@@ -846,6 +1017,7 @@
         </div>
       </section>
 
+      <!-- ==================== SECTION: CORRECTIONS ==================== -->
       <section class="section" id="page-corrections">
         <div class="card">
           <div class="list-toolbar">
@@ -894,6 +1066,7 @@
         </div>
       </section>
 
+      <!-- ==================== SECTION: HISTORY ==================== -->
       <section class="section" id="page-history">
         <div class="history-stats">
           <div class="history-stat-card"><div class="history-stat-label">กิจกรรมทั้งหมด</div><div class="history-stat-value" id="historyTotal">-</div></div>
@@ -958,6 +1131,7 @@
 
   let areaData = [], userData = [], allRiskReports = [], filteredRiskReports = [];
   let currentReportForPrint = null, selectedCorrectionReport = null, allHistoryData = [], dashboardSummaryCache = {};
+  let adminSessionPasscode = "";
   const MAX_MULTI_IMAGES = 6;
   let compressedImages = { beforeImage: [], afterImage: [] };
 
@@ -966,7 +1140,8 @@
     'add-report': { title: 'แจ้งความเสี่ยง / สังเกตการณ์', subtitle: 'บันทึกจุดเสี่ยง วาดชี้จุดบนภาพ หรือบันทึกแบบร่าง Offline' },
     reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา กรองประเภท ดูรายละเอียด Before/After ส่งออก Excel และพิมพ์รายงาน' },
     corrections: { title: 'บันทึกผลการแก้ไข', subtitle: 'ตรวจสอบและบันทึกผลการแก้ไขความเสี่ยง' },
-    history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' }
+    history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' },
+    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน (จป.) และพื้นที่หลัก / โซน' }
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1011,18 +1186,450 @@
     document.getElementById('historyTypeFilter').addEventListener('change', filterActivityHistory);
   });
 
+  /* ==================== ADMIN SYSTEM (LOGIN / CRUD REPORTS, USERS, AREAS) ==================== */
+  function isAdminLoggedIn() {
+    return Boolean(adminSessionPasscode);
+  }
+
+  function updateAdminHeaderButtons() {
+    const loggedIn = isAdminLoggedIn();
+    const mBtn = document.getElementById('mobileAdminBtn');
+    const mTxt = document.getElementById('mobileAdminBtnText');
+    const dBtn = document.getElementById('desktopAdminBtn');
+    const dTxt = document.getElementById('desktopAdminBtnText');
+    const sBtn = document.getElementById('sidebarAdminNavBtn');
+    const sTxt = document.getElementById('sidebarAdminNavText');
+
+    if (mBtn && mTxt) {
+      mBtn.classList.toggle('is-admin', loggedIn);
+      mTxt.textContent = loggedIn ? 'แผงแอดมิน' : 'แอดมิน';
+    }
+    if (dBtn && dTxt) {
+      dBtn.classList.toggle('is-admin', loggedIn);
+      dTxt.textContent = loggedIn ? 'แผงแอดมิน (Admin)' : 'แอดมิน (Admin)';
+    }
+    if (sBtn && sTxt) {
+      sTxt.textContent = loggedIn ? 'แผงแอดมิน (Admin)' : 'แอดมิน (Admin)';
+    }
+  }
+
+  function handleAdminButtonClick() {
+    if (isAdminLoggedIn()) {
+      switchPage('admin');
+      renderAdminAllPanels();
+      return;
+    }
+    openAdminLoginModal();
+  }
+
+  function openAdminLoginModal() {
+    const old = document.getElementById('adminLoginBackdrop');
+    if (old) old.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'adminLoginBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(420px, 100%); text-align:center; padding:28px 22px;">
+        <div style="width:56px; height:56px; border-radius:999px; background:#e6f7f6; color:#0e9f9a; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 style="font-family:var(--font-display); font-size:19px; font-weight:700; color:var(--navy); margin:0 0 6px;">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">กรุณาระบุรหัสผ่านยืนยันตัวตนเพื่อจัดการข้อมูล</div>
+        <form id="adminLoginForm">
+          <input type="password" id="adminPasscodeInput" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:700; border:2px solid var(--teal); margin-bottom:16px;" required autofocus>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('adminLoginBackdrop').remove()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="confirmAdminPassBtn">ยืนยันรหัสผ่าน</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('adminPasscodeInput').value.trim();
+      const btn = document.getElementById('confirmAdminPassBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      if (inputVal === '2599') {
+        adminSessionPasscode = '2599';
+        updateAdminHeaderButtons();
+        document.getElementById('adminLoginBackdrop').remove();
+        showToast('เข้าสู่ระบบผู้ดูแลระบบสำเร็จ');
+        switchPage('admin');
+        renderAdminAllPanels();
+        return;
+      }
+
+      try {
+        const res = await callSafeTrackApi('verifyAdmin', { passcode: inputVal });
+        if (res && res.success) {
+          adminSessionPasscode = inputVal;
+          updateAdminHeaderButtons();
+          document.getElementById('adminLoginBackdrop').remove();
+          showToast('เข้าสู่ระบบผู้ดูแลระบบสำเร็จ');
+          switchPage('admin');
+          renderAdminAllPanels();
+        } else {
+          showToast((res && res.message) || 'รหัสผ่านไม่ถูกต้อง', 'error');
+          btn.disabled = false;
+          btn.textContent = 'ยืนยันรหัสผ่าน';
+        }
+      } catch (err) {
+        showToast('รหัสผ่านไม่ถูกต้อง', 'error');
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันรหัสผ่าน';
+      }
+    });
+  }
+
+  function logoutAdminMode() {
+    adminSessionPasscode = '';
+    updateAdminHeaderButtons();
+    showToast('ออกจากแผงควบคุมผู้ดูแลระบบแล้ว');
+    switchPage('dashboard');
+  }
+
+  function switchAdminTab(tabName, btnEl) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+    const pane = document.getElementById('adminPane-' + tabName);
+    if (pane) pane.classList.add('active');
+  }
+
+  function renderAdminAllPanels() {
+    renderAdminReportsTable();
+    renderAdminUsersPanel();
+    renderAdminAreasPanel();
+  }
+
+  function renderAdminReportsTable() {
+    const wrap = document.getElementById('adminReportsTableWrap');
+    if (!wrap) return;
+    const kw = (document.getElementById('adminReportSearch')?.value || '').trim().toLowerCase();
+    const list = allRiskReports.filter(r => {
+      if (!kw) return true;
+      return [r.reportId, r.section, r.areaName, r.locationDetail, r.reporter, r.hazardCategory, r.unsafeCondition, r.status]
+        .join(' ').toLowerCase().includes(kw);
+    });
+
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-state">ไม่พบข้อมูลรายงานในระบบ</div>';
+      return;
+    }
+
+    wrap.innerHTML = `
+      <table class="dashboard-data-table">
+        <thead>
+          <tr>
+            <th>รหัส / วันที่</th>
+            <th>พื้นที่ / โซน</th>
+            <th>รายละเอียด &amp; ผู้รายงาน</th>
+            <th>สถานะ</th>
+            <th style="text-align:right;">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(r => `
+            <tr>
+              <td style="white-space:nowrap;">
+                <div style="font-weight:700; color:var(--teal-dark); font-family:var(--font-display);">${escapeHtml(r.reportId)}</div>
+                <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(r.reportDateTime)}</div>
+              </td>
+              <td>
+                <div style="font-weight:600; color:var(--navy);">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</div>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(r.locationDetail || '')}</div>
+              </td>
+              <td>
+                <div style="font-size:12.5px; max-width:260px;">${escapeHtml(r.unsafeCondition || '-')}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">ผู้รายงาน: ${escapeHtml(r.reporter || '-')}</div>
+              </td>
+              <td><span class="report-status ${getStatusBadgeClass(r.status)}" style="font-size:11px; padding:4px 9px;">${escapeHtml(r.status)}</span></td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn-edit-pill" onclick="openAdminEditReportModal('${escapeHtml(r.reportId)}')">✏️ แก้ไข</button>
+                <button type="button" class="btn-del-pill" onclick="confirmAdminDeleteReport('${escapeHtml(r.reportId)}')">🗑️ ลบ</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function openAdminEditReportModal(reportId) {
+    const report = allRiskReports.find(r => r.reportId === reportId);
+    if (!report) return;
+    const old = document.getElementById('adminEditReportBackdrop');
+    if (old) old.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'adminEditReportBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(620px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">✏️ แก้ไขข้อมูลรายงาน (${escapeHtml(report.reportId)})</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('adminEditReportBackdrop').remove()">×</button>
+        </div>
+        <form id="adminEditReportForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>พื้นที่หลัก</label>
+              <input type="text" id="editRepSection" value="${escapeHtml(report.section || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>โซน (Zone)</label>
+              <input type="text" id="editRepArea" value="${escapeHtml(report.areaName || '')}" required>
+            </div>
+            <div class="form-group full">
+              <label>ตำแหน่งที่พบ</label>
+              <input type="text" id="editRepLocation" value="${escapeHtml(report.locationDetail || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>ประเภทการรายงาน</label>
+              <select id="editRepCategory">
+                <option value="Unsafe Act (การกระทำที่ไม่ปลอดภัย)" ${String(report.hazardCategory).includes('Unsafe Act') ? 'selected' : ''}>Unsafe Act (การกระทำที่ไม่ปลอดภัย)</option>
+                <option value="Unsafe Condition (สภาพการณ์ที่ไม่ปลอดภัย)" ${String(report.hazardCategory).includes('Unsafe Condition') ? 'selected' : ''}>Unsafe Condition (สภาพการณ์ที่ไม่ปลอดภัย)</option>
+                <option value="Safe Act / Good Practice (การปฏิบัติงานที่ปลอดภัยดีเยี่ยม)" ${String(report.hazardCategory).includes('Safe Act') ? 'selected' : ''}>Safe Act / Good Practice (เชิงบวก)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>สถานะรายงาน</label>
+              <select id="editRepStatus">
+                <option value="บันทึกความเสี่ยงแล้ว" ${report.status === 'บันทึกความเสี่ยงแล้ว' ? 'selected' : ''}>บันทึกความเสี่ยงแล้ว (รอแก้ไข)</option>
+                <option value="แจ้งผลการแก้ไขแล้ว" ${report.status === 'แจ้งผลการแก้ไขแล้ว' ? 'selected' : ''}>แจ้งผลการแก้ไขแล้ว</option>
+                <option value="บันทึกการสังเกตการณ์แล้ว" ${report.status === 'บันทึกการสังเกตการณ์แล้ว' ? 'selected' : ''}>บันทึกการสังเกตการณ์แล้ว (เชิงบวก)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ผู้รายงาน</label>
+              <input type="text" id="editRepReporter" value="${escapeHtml(report.reporter || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>ผู้รับผิดชอบ</label>
+              <input type="text" id="editRepSupervisor" value="${escapeHtml(report.supervisor || '')}">
+            </div>
+            <div class="form-group full">
+              <label>รายละเอียด</label>
+              <textarea id="editRepCondition" required>${escapeHtml(report.unsafeCondition || '')}</textarea>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('adminEditReportBackdrop').remove()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="saveAdminEditReportBtn">💾 บันทึกการแก้ไข</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    document.getElementById('adminEditReportForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveAdminEditReportBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        const res = await callSafeTrackApi('adminUpdateReport', {
+          passcode: adminSessionPasscode,
+          reportId: report.reportId,
+          section: document.getElementById('editRepSection').value.trim(),
+          areaName: document.getElementById('editRepArea').value.trim(),
+          locationDetail: document.getElementById('editRepLocation').value.trim(),
+          hazardCategory: document.getElementById('editRepCategory').value,
+          status: document.getElementById('editRepStatus').value,
+          reporter: document.getElementById('editRepReporter').value.trim(),
+          supervisor: document.getElementById('editRepSupervisor').value.trim(),
+          unsafeCondition: document.getElementById('editRepCondition').value.trim()
+        });
+        if (res && res.success) {
+          showToast(res.message || 'อัปเดตข้อมูลสำเร็จ');
+          document.getElementById('adminEditReportBackdrop').remove();
+          loadFullSystemData(false);
+        } else {
+          showToast((res && res.message) || 'ไม่สามารถบันทึกการแก้ไขได้', 'error');
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกการแก้ไข';
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกการแก้ไข';
+      }
+    });
+  }
+
+  async function confirmAdminDeleteReport(reportId) {
+    if (!confirm(`ยืนยันการลบรายงานรหัส "${reportId}" ออกจากฐานข้อมูลอย่างถาวรหรือไม่?`)) return;
+    showToast('กำลังลบรายงาน ' + reportId + '...');
+    try {
+      const res = await callSafeTrackApi('adminDeleteReport', {
+        passcode: adminSessionPasscode,
+        reportId: reportId
+      });
+      if (res && res.success) {
+        showToast(res.message || 'ลบรายงานเรียบร้อยแล้ว');
+        loadFullSystemData(false);
+      } else {
+        showToast((res && res.message) || 'ไม่สามารถลบรายงานได้', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการลบข้อมูล', 'error');
+    }
+  }
+
+  function renderAdminUsersPanel() {
+    const listEl = document.getElementById('adminUserChipList');
+    const countEl = document.getElementById('adminUserCount');
+    if (!listEl) return;
+    if (countEl) countEl.textContent = userData.length;
+    if (!userData.length) {
+      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายชื่อในชีต Users</div>';
+      return;
+    }
+    listEl.innerHTML = userData.map(u => `
+      <div class="admin-chip">
+        <span>👤 ${escapeHtml(u.fullName)} ${u.role ? `<small style="color:var(--muted); font-weight:400;">(${escapeHtml(u.role)})</small>` : ''}</span>
+        <button type="button" class="admin-chip-del" title="ลบรายชื่อนี้" onclick="submitAdminDeleteUser('${escapeHtml(u.fullName)}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  async function submitAdminAddUser() {
+    const nameInput = document.getElementById('adminNewUserName');
+    const roleInput = document.getElementById('adminNewUserRole');
+    const fullName = (nameInput?.value || '').trim();
+    const role = (roleInput?.value || '').trim();
+    if (!fullName) return showToast('กรุณากรอกชื่อ-นามสกุล', 'error');
+
+    const btn = document.getElementById('adminAddUserBtn');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await callSafeTrackApi('adminAddUser', {
+        passcode: adminSessionPasscode,
+        fullName: fullName,
+        role: role
+      });
+      if (res && res.success) {
+        showToast(res.message || 'เพิ่มรายชื่อสำเร็จ');
+        nameInput.value = '';
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'เพิ่มรายชื่อไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+    }
+    btn.disabled = false;
+    btn.textContent = '+ เพิ่มรายชื่อเข้าระบบ';
+  }
+
+  async function submitAdminDeleteUser(fullName) {
+    if (!confirm(`ต้องการลบรายชื่อ "${fullName}" ออกจากระบบหรือไม่?`)) return;
+    try {
+      const res = await callSafeTrackApi('adminDeleteUser', {
+        passcode: adminSessionPasscode,
+        fullName: fullName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'ลบรายชื่อแล้ว');
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'ลบรายชื่อไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการลบรายชื่อ', 'error');
+    }
+  }
+
+  function renderAdminAreasPanel() {
+    const listEl = document.getElementById('adminAreaChipList');
+    const countEl = document.getElementById('adminAreaCount');
+    const secDatalist = document.getElementById('adminSectionDatalist');
+    if (!listEl) return;
+    if (countEl) countEl.textContent = areaData.length;
+
+    if (secDatalist) {
+      const uniqueSecs = [...new Set(areaData.map(a => a.section).filter(Boolean))];
+      secDatalist.innerHTML = uniqueSecs.map(s => `<option value="${escapeHtml(s)}">`).join('');
+    }
+
+    if (!areaData.length) {
+      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายการพื้นที่ในชีต Areas</div>';
+      return;
+    }
+    listEl.innerHTML = areaData.map(a => `
+      <div class="admin-chip">
+        <span>📍 <strong>${escapeHtml(a.section)}</strong> / ${escapeHtml(a.areaName)}</span>
+        <button type="button" class="admin-chip-del" title="ลบพื้นที่นี้" onclick="submitAdminDeleteArea('${escapeHtml(a.section)}', '${escapeHtml(a.areaName)}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  async function submitAdminAddArea() {
+    const secInput = document.getElementById('adminNewSection');
+    const zoneInput = document.getElementById('adminNewZone');
+    const section = (secInput?.value || '').trim();
+    const areaName = (zoneInput?.value || '').trim();
+    if (!section || !areaName) return showToast('กรุณากรอกทั้งพื้นที่หลักและชื่อโซน (Zone)', 'error');
+
+    const btn = document.getElementById('adminAddAreaBtn');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await callSafeTrackApi('adminAddArea', {
+        passcode: adminSessionPasscode,
+        section: section,
+        areaName: areaName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'เพิ่มพื้นที่สำเร็จ');
+        zoneInput.value = '';
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'เพิ่มพื้นที่ไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+    }
+    btn.disabled = false;
+    btn.textContent = '+ เพิ่มพื้นที่ / โซน เข้าระบบ';
+  }
+
+  async function submitAdminDeleteArea(section, areaName) {
+    if (!confirm(`ต้องการลบพื้นที่ "${section} / ${areaName}" ออกจากระบบหรือไม่?`)) return;
+    try {
+      const res = await callSafeTrackApi('adminDeleteArea', {
+        passcode: adminSessionPasscode,
+        section: section,
+        areaName: areaName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'ลบพื้นที่แล้ว');
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'ลบพื้นที่ไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการลบพื้นที่', 'error');
+    }
+  }
+
   /* ==================== NETWORK & OFFLINE DRAFT SYSTEM ==================== */
   function setupNetworkStatusMonitor() {
     const updateStatus = () => {
       const isOnline = navigator.onLine;
       const banner = document.getElementById('offlineBanner');
       if (banner) banner.classList.toggle('show', !isOnline);
-      ['desktopNetPill', 'mobileNetPill'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = 'net-status-pill ' + (isOnline ? 'online' : 'offline');
-        el.textContent = isOnline ? '● ออนไลน์' : '● ออฟไลน์';
-      });
+      const desktopPill = document.getElementById('desktopNetPill');
+      if (desktopPill) {
+        desktopPill.className = 'net-status-pill ' + (isOnline ? 'online' : 'offline');
+        desktopPill.textContent = isOnline ? '● ออนไลน์' : '● ออฟไลน์';
+      }
     };
     window.addEventListener('online', () => {
       updateStatus();
@@ -1556,11 +2163,12 @@
     const target = document.getElementById('page-' + page);
     if (target) target.classList.add('active');
     const fab = document.getElementById('fabAddReport');
-    if (fab) fab.classList.toggle('hidden', page === 'add-report');
+    if (fab) fab.classList.toggle('hidden', page === 'add-report' || page === 'admin');
     const info = pageInformation[page];
     if (info) { document.getElementById('pageTitle').textContent = info.title; document.getElementById('pageSubtitle').textContent = info.subtitle; }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'history' && allHistoryData.length === 0) loadActivityHistory(false);
+    if (page === 'admin' && isAdminLoggedIn()) renderAdminAllPanels();
   }
 
   function loadMasterData() {
@@ -1579,6 +2187,10 @@
       sections.forEach(sec => { const opt = document.createElement('option'); opt.value = sec; opt.textContent = sec; sectionSelect.appendChild(opt); });
       updateZoneOptions();
       populateReportAreaFilter();
+      if (isAdminLoggedIn()) {
+        renderAdminUsersPanel();
+        renderAdminAreasPanel();
+      }
     }).catch(err => console.error(err));
   }
 
@@ -1614,6 +2226,7 @@
       populateReportAreaFilter();
       filterRiskReports();
       renderCorrectionReports(allRiskReports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว'));
+      if (isAdminLoggedIn()) renderAdminReportsTable();
       if (notify) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
     }).catch(err => {
       const msg = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + getErrorMessage(err);
@@ -1801,27 +2414,88 @@
     });
   }
 
+  /* ==================== EDITABLE LINE SHARE MODAL ==================== */
   function openLineShareModal(type, info, localImageObj = null) {
     const existing = document.getElementById('lineShareBackdrop'); if (existing) existing.remove();
-    const messageText = type === 'positive'
+    const defaultMessageText = type === 'positive'
       ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก (จป.): ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
       : type === 'report'
       ? `⚠️ [แจ้งพบความเสี่ยง - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียด: ${info.unsafeCondition}\nผู้รับผิดชอบ: ${info.supervisor}\nผู้รายงาน: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
       : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ (จป.): ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
-    const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop'; backdrop.id = 'lineShareBackdrop';
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'lineShareBackdrop';
     const hasImageFile = Boolean(localImageObj && localImageObj.dataUrl);
-    backdrop.innerHTML = `<div class="modal-box"><div class="modal-header"><h3 class="modal-title">สรุปข้อความแจ้งกลุ่ม LINE</h3><button type="button" class="modal-close" onclick="document.getElementById('lineShareBackdrop').remove()">×</button></div>${hasImageFile ? `<div class="line-tip-box">กดปุ่มสีส้มด้านล่างเพื่อคัดลอกข้อความและเปิดแชร์รูปภาพเข้า LINE</div>` : ''}<div class="line-preview-box" id="lineShareText"></div><div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('lineShareBackdrop').remove()">ปิดหน้าต่าง</button><button type="button" class="btn btn-primary" id="copyLineTextBtn">📋 คัดลอกข้อความ</button>${hasImageFile ? `<button type="button" class="btn btn-orange" id="shareImageLineBtn">📲 ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</button>` : ''}<a class="btn btn-line" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="https://line.me/R/msg/text/?${encodeURIComponent(messageText)}">ส่งเฉพาะข้อความเข้า LINE ↗</a></div></div>`;
-    document.body.appendChild(backdrop); document.getElementById('lineShareText').textContent = messageText;
-    const copyTextHelper = () => navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(messageText).catch(() => {}) : Promise.resolve();
-    document.getElementById('copyLineTextBtn').addEventListener('click', function () { copyTextHelper().then(() => { showToast('คัดลอกข้อความลงคลิปบอร์ดแล้ว'); this.textContent = '✓ คัดลอกแล้ว!'; }); });
-    if (hasImageFile) document.getElementById('shareImageLineBtn').addEventListener('click', async function () {
-      await copyTextHelper();
-      try {
-        const imgFile = dataUrlToFile(localImageObj.dataUrl, (info.reportId || 'safetrack') + '.jpg');
-        if (navigator.canShare && navigator.canShare({ files: [imgFile] })) await navigator.share({ files: [imgFile], title: 'SafeTrack ' + (info.reportId || '') });
-        else window.open('https://line.me/R/msg/text/?' + encodeURIComponent(messageText), '_blank');
-      } catch (e) {}
+
+    backdrop.innerHTML = `
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 class="modal-title">สรุปข้อความแจ้งกลุ่ม LINE</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('lineShareBackdrop').remove()">×</button>
+        </div>
+        ${hasImageFile ? `<div class="line-tip-box">✏️ คุณสามารถ <strong>พิมพ์แก้ไข ลบ หรือเพิ่มข้อความ</strong> ในกล่องด้านล่างได้ตามต้องการ ก่อนกดปุ่มคัดลอกหรือส่งเข้า LINE</div>` : `<div class="line-tip-box">✏️ สามารถพิมพ์แก้ไขหรือปรับข้อความด้านล่างก่อนกดส่งเข้า LINE ได้ทันที</div>`}
+        <textarea class="line-edit-textarea" id="lineShareTextarea"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-small" id="resetLineTextBtn" title="คืนค่าข้อความเดิม">↺ คืนค่าเริ่มต้น</button>
+            <button type="button" class="btn btn-secondary btn-small" style="color:#b91c1c;" id="clearLineTextBtn" title="ล้างข้อความทั้งหมด">🗑️ ล้างข้อความ</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-small" id="copyLineTextBtn">📋 คัดลอกข้อความ</button>
+            ${hasImageFile ? `<button type="button" class="btn btn-orange btn-small" id="shareImageLineBtn">📲 ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</button>` : ''}
+            <button type="button" class="btn btn-line btn-small" id="openLineTextOnlyBtn">ส่งเฉพาะข้อความเข้า LINE ↗</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const textarea = document.getElementById('lineShareTextarea');
+    textarea.value = defaultMessageText;
+
+    const getEditedText = () => textarea.value;
+    const copyTextHelper = () => {
+      const txt = getEditedText();
+      return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).catch(() => {}) : Promise.resolve();
+    };
+
+    document.getElementById('resetLineTextBtn').addEventListener('click', () => {
+      textarea.value = defaultMessageText;
+      showToast('คืนค่าข้อความเริ่มต้นแล้ว');
     });
+
+    document.getElementById('clearLineTextBtn').addEventListener('click', () => {
+      textarea.value = '';
+      textarea.focus();
+    });
+
+    document.getElementById('copyLineTextBtn').addEventListener('click', function () {
+      copyTextHelper().then(() => {
+        showToast('คัดลอกข้อความที่แก้ไขแล้วลงคลิปบอร์ด!');
+        this.textContent = '✓ คัดลอกแล้ว!';
+      });
+    });
+
+    document.getElementById('openLineTextOnlyBtn').addEventListener('click', function () {
+      const txt = getEditedText();
+      window.open('https://line.me/R/msg/text/?' + encodeURIComponent(txt), '_blank');
+    });
+
+    if (hasImageFile) {
+      document.getElementById('shareImageLineBtn').addEventListener('click', async function () {
+        const txt = getEditedText();
+        await copyTextHelper();
+        try {
+          const imgFile = dataUrlToFile(localImageObj.dataUrl, (info.reportId || 'safetrack') + '.jpg');
+          if (navigator.canShare && navigator.canShare({ files: [imgFile] })) {
+            await navigator.share({ files: [imgFile], title: 'SafeTrack ' + (info.reportId || '') });
+          } else {
+            window.open('https://line.me/R/msg/text/?' + encodeURIComponent(txt), '_blank');
+          }
+        } catch (e) {}
+      });
+    }
   }
 
   function shareCurrentReportToLine() {
@@ -2066,7 +2740,7 @@
                 <rect x="22" y="12" width="176" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
                 <text x="32" y="30" font-family="Prompt, Sarabun, sans-serif" font-size="10" font-weight="700" fill="#d97706">⚠️ แจ้งพบความเสี่ยง / 🌟 คำชม</text>
                 <text x="32" y="45" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">รหัส: RSK-xxxx | พื้นที่ / โซน (Zone)</text>
-                <text x="32" y="59" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">รายละเอียด + รูปภาพแนบ</text>
+                <text x="32" y="59" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">แก้ไข/พิมพ์ปรับข้อความได้เอง ✏️</text>
                 <text x="32" y="73" font-family="Sarabun, sans-serif" font-size="8.5" font-weight="600" fill="#087d79">คัดลอกข้อความให้อัตโนมัติ ✓</text>
                 <rect x="22" y="94" width="176" height="36" rx="18" fill="#06c755"/>
                 <text x="110" y="116" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="11" font-weight="700" fill="#ffffff">💬 ส่งเข้ากลุ่ม LINE</text>
@@ -2075,9 +2749,9 @@
             <div>
               <div class="guide-step-header">
                 <span class="guide-step-num">2</span>
-                <span class="guide-step-title">แชร์แจ้งเตือนเข้ากลุ่ม LINE</span>
+                <span class="guide-step-title">แก้ไขข้อความและแชร์เข้ากลุ่ม LINE</span>
               </div>
-              <div class="guide-step-desc">หลังบันทึกสำเร็จ ระบบจะสรุปข้อความให้อัตโนมัติ กดปุ่ม <strong>ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</strong> เพื่อแจ้งเตือนหรือส่งคำชมเข้ากลุ่มไลน์ทันที</div>
+              <div class="guide-step-desc">หลังบันทึกสำเร็จ ระบบจะสรุปข้อความให้อัตโนมัติ สามารถพิมพ์แก้ไข ลบ หรือเพิ่มข้อความก่อนกด <strong>ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</strong> ได้ทันที</div>
             </div>
           </div>
 
@@ -2114,7 +2788,7 @@
               <svg viewBox="0 0 220 146" width="100%" height="100%">
                 <rect width="220" height="146" fill="#eff6ff"/>
                 <rect x="14" y="10" width="192" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-                <text x="24" y="28" font-family="Prompt, Sarabun, sans-serif" font-size="9.5" font-weight="700" fill="#142b45">📊 Dashboard &amp; รายงาน</text>
+                <text x="24" y="28" font-family="Prompt, Sarabun, sans-serif" font-size="9.5" font-weight="700" fill="#142b45">📊 Dashboard &amp; Admin</text>
                 <rect x="24" y="36" width="40" height="22" rx="4" fill="#eef2f7"/>
                 <text x="44" y="50" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#142b45">ทั้งหมด</text>
                 <rect x="69" y="36" width="40" height="22" rx="4" fill="#fff6e5"/>
@@ -2130,15 +2804,15 @@
                 <rect x="120" y="74" width="76" height="20" rx="5" fill="#1d6f42"/>
                 <text x="158" y="87" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700" fill="#ffffff">Export Excel</text>
                 <rect x="120" y="100" width="76" height="20" rx="5" fill="#0e9f9a"/>
-                <text x="158" y="113" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700" fill="#ffffff">พิมพ์ PDF / A4</text>
+                <text x="158" y="113" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700" fill="#ffffff">Admin Panel</text>
               </svg>
             </div>
             <div>
               <div class="guide-step-header">
                 <span class="guide-step-num">4</span>
-                <span class="guide-step-title">ติดตามสถิติ Dashboard และส่งออกรายงาน</span>
+                <span class="guide-step-title">Dashboard, ส่งออกรายงาน และโหมดแอดมิน</span>
               </div>
-              <div class="guide-step-desc">กรองดูสถิติรายเดือนและรายประเภทบนหน้า <strong>Dashboard</strong> พิมพ์รายงาน A4 หรือส่งออกเป็นไฟล์ <strong>Excel (.xlsx)</strong> ได้ในเมนูรายการทั้งหมด</div>
+              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อ จป. กับพื้นที่</div>
             </div>
           </div>
         </div>
