@@ -738,7 +738,7 @@
             </div>
             <div>
               <div style="font-family:var(--font-display); font-size:17px; font-weight:700;">แผงควบคุมผู้ดูแลระบบ (Admin Panel)</div>
-              <div style="font-size:12.5px; opacity:0.88;">ตรวจสอบ แก้ไข ลบข้อมูลรายงาน และจัดการรายชื่อ จป. / พื้นที่ในชีตอย่างสมบูรณ์</div>
+              <div style="font-size:12.5px; opacity:0.88;">ตรวจสอบ แก้ไข ลบข้อมูลรายงาน และจัดการรายชื่อ จป. / พื้นที่หลัก (Section) ในชีตอย่างสมบูรณ์</div>
             </div>
           </div>
           <button type="button" class="btn btn-secondary btn-small" onclick="logoutAdminMode()">ออกจากแผงแอดมิน</button>
@@ -747,7 +747,7 @@
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-admintab="reports" onclick="switchAdminTab('reports', this)">📋 จัดการรายงาน (แก้ไข / ลบ)</button>
           <button type="button" class="admin-tab-btn" data-admintab="users" onclick="switchAdminTab('users', this)">👷 จัดการรายชื่อผู้รายงาน (จป.)</button>
-          <button type="button" class="admin-tab-btn" data-admintab="areas" onclick="switchAdminTab('areas', this)">📍 จัดการพื้นที่หลัก / โซน (Zone)</button>
+          <button type="button" class="admin-tab-btn" data-admintab="areas" onclick="switchAdminTab('areas', this)">📍 จัดการพื้นที่หลัก (Section) / โซน (Zone)</button>
         </div>
 
         <!-- TAB 1: จัดการรายงาน -->
@@ -761,7 +761,7 @@
               <button type="button" class="btn btn-secondary btn-small" onclick="loadFullSystemData(true)">↻ รีเฟรชข้อมูล</button>
             </div>
             <div style="margin-bottom:14px;">
-              <input type="search" id="adminReportSearch" placeholder="ค้นหารหัสรายงาน, พื้นที่/โซน, ผู้รายงาน หรือรายละเอียด..." oninput="renderAdminReportsTable()">
+              <input type="search" id="adminReportSearch" placeholder="ค้นหารหัสรายงาน, พื้นที่หลัก (Section)/โซน, ผู้รายงาน หรือรายละเอียด..." oninput="renderAdminReportsTable()">
             </div>
             <div class="table-responsive" id="adminReportsTableWrap">กำลังโหลดข้อมูล...</div>
           </div>
@@ -789,14 +789,14 @@
           </div>
         </div>
 
-        <!-- TAB 3: จัดการพื้นที่หลัก / โซน -->
+        <!-- TAB 3: จัดการพื้นที่หลัก (Section) / โซน -->
         <div class="admin-tab-pane" id="adminPane-areas">
           <div class="card">
-            <h2 class="card-title">เพิ่ม / ลบ พื้นที่หลัก และ โซน (Zone)</h2>
-            <div class="card-description">กำหนดพื้นที่หลักและโซนย่อยเพื่อให้เลือกใช้งานในแบบฟอร์มได้รวดเร็ว</div>
+            <h2 class="card-title">เพิ่ม / ลบ พื้นที่หลัก (Section) และ โซน (Zone)</h2>
+            <div class="card-description">กำหนดพื้นที่หลัก (Section) และโซนย่อยเพื่อให้เลือกใช้งานในแบบฟอร์มได้รวดเร็ว</div>
             <div class="form-grid" style="margin-bottom:14px;">
               <div class="form-group">
-                <label for="adminNewSection">พื้นที่หลัก<span class="required">*</span></label>
+                <label for="adminNewSection">พื้นที่หลัก (Section)<span class="required">*</span></label>
                 <input type="text" id="adminNewSection" list="adminSectionDatalist" placeholder="เช่น อาคาร A, งานโครงสร้าง, คลังพัสดุ">
                 <datalist id="adminSectionDatalist"></datalist>
               </div>
@@ -805,9 +805,9 @@
                 <input type="text" id="adminNewZone" placeholder="เช่น Zone 1, ชั้น 2, จุดจอดเครน">
               </div>
             </div>
-            <button type="button" class="btn btn-primary btn-small" id="adminAddAreaBtn" onclick="submitAdminAddArea()">+ เพิ่มพื้นที่ / โซน เข้าระบบ</button>
+            <button type="button" class="btn btn-primary btn-small" id="adminAddAreaBtn" onclick="submitAdminAddArea()">+ เพิ่มพื้นที่หลัก (Section) / โซน เข้าระบบ</button>
 
-            <div class="detail-section-title" style="margin-top:22px;">รายการพื้นที่และโซนในระบบ (<span id="adminAreaCount">0</span> รายการ)</div>
+            <div class="detail-section-title" style="margin-top:22px;">รายการพื้นที่หลัก (Section) และโซนในระบบ (<span id="adminAreaCount">0</span> รายการ)</div>
             <div class="admin-chip-list" id="adminAreaChipList">กำลังโหลดพื้นที่...</div>
           </div>
         </div>
@@ -860,12 +860,12 @@
         <div class="dashboard-chart-grid">
           <div class="card" style="margin-bottom:0;"><h2 class="card-title">สัดส่วนสถานะการดำเนินงาน</h2><div class="card-description">เปรียบเทียบรายการรอแก้ไข แก้ไขแล้ว และสังเกตการณ์เชิงบวก</div><div id="statusOverview">กำลังโหลดข้อมูล...</div></div>
           <div class="card" style="margin-bottom:0;"><h2 class="card-title">สัดส่วนตามประเภทการรายงาน</h2><div class="card-description">Unsafe Act, Unsafe Condition และ Safe Act</div><div id="hazardCategoryChart">กำลังโหลดข้อมูล...</div></div>
-          <div class="card" style="margin-bottom:0;"><h2 class="card-title">จำนวนรายการแยกตามพื้นที่ / โซน (Zone)</h2><div class="card-description">พื้นที่ที่มีการบันทึกข้อมูลมากที่สุด</div><div id="areaReportsChart">กำลังโหลดข้อมูล...</div></div>
+          <div class="card" style="margin-bottom:0;"><h2 class="card-title">จำนวนรายการแยกตามพื้นที่หลัก (Section) / โซน</h2><div class="card-description">พื้นที่ที่มีการบันทึกข้อมูลมากที่สุด</div><div id="areaReportsChart">กำลังโหลดข้อมูล...</div></div>
           <div class="card" style="margin-bottom:0;"><h2 class="card-title">แนวโน้มรายเดือน (6 เดือนล่าสุด)</h2><div class="card-description">แนวโน้มจำนวนรายการตามตัวกรองประเภท</div><div id="monthlyTrendChart">กำลังโหลดข้อมูล...</div></div>
         </div>
 
         <div class="dashboard-table-grid" style="margin-top:18px;">
-          <div class="card" style="margin-bottom:0;"><h2 class="card-title">สรุปรายพื้นที่ / โซน (Zone)</h2><div class="card-description">แยกตามสถานะการดำเนินงาน</div><div class="table-responsive" id="areaSummaryTable">กำลังโหลดข้อมูล...</div></div>
+          <div class="card" style="margin-bottom:0;"><h2 class="card-title">สรุปรายพื้นที่หลัก (Section) / โซน</h2><div class="card-description">แยกตามสถานะการดำเนินงาน</div><div class="table-responsive" id="areaSummaryTable">กำลังโหลดข้อมูล...</div></div>
           <div class="card" style="margin-bottom:0;"><h2 class="card-title">สรุปตามประเภทการรายงาน</h2><div class="card-description">จำนวนและสัดส่วนแต่ละประเภท</div><div class="table-responsive" id="hazardSummaryTable">กำลังโหลดข้อมูล...</div></div>
           <div class="card chart-wide" style="margin-bottom:0;"><h2 class="card-title" id="dashboardLatestTitle">รายการล่าสุด 10 รายการ</h2><div class="card-description">รายการล่าสุดตามช่วงเวลาและตัวกรองที่เลือก</div><div class="table-responsive" id="dashboardLatestTable">กำลังโหลดข้อมูล...</div></div>
         </div>
@@ -906,8 +906,8 @@
                 <input type="text" id="reporterSelect" list="userListDatalist" placeholder="พิมพ์ชื่อผู้รายงาน (จป. / ผู้ช่วย จป.)" required>
               </div>
               <div class="form-group">
-                <label for="sectionSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>พื้นที่หลัก<span class="required">*</span></label>
-                <select id="sectionSelect" required><option value="">กำลังโหลดพื้นที่หลัก...</option></select>
+                <label for="sectionSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>พื้นที่หลัก (Section)<span class="required">*</span></label>
+                <select id="sectionSelect" required><option value="">กำลังโหลดพื้นที่หลัก (Section)...</option></select>
               </div>
               <div class="form-group">
                 <label for="zoneInput"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></span>โซน (Zone)<span class="required">*</span></label>
@@ -998,7 +998,7 @@
                 <option value="บันทึกการสังเกตการณ์แล้ว">บันทึกการสังเกตการณ์แล้ว (เชิงบวก)</option>
               </select>
             </div>
-            <div class="filter-group"><label for="reportAreaFilter">พื้นที่หลัก</label><select id="reportAreaFilter"><option value="">ทุกพื้นที่</option></select></div>
+            <div class="filter-group"><label for="reportAreaFilter">พื้นที่หลัก (Section)</label><select id="reportAreaFilter"><option value="">ทุกพื้นที่หลัก (Section)</option></select></div>
           </div>
           <div class="report-result-count" id="reportResultCount">กำลังโหลดข้อมูล...</div>
           <div class="report-list" id="allReportsList"><div class="skeleton-box"></div><div class="skeleton-box"></div></div>
@@ -1141,7 +1141,7 @@
     reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา กรองประเภท ดูรายละเอียด Before/After ส่งออก Excel และพิมพ์รายงาน' },
     corrections: { title: 'บันทึกผลการแก้ไข', subtitle: 'ตรวจสอบและบันทึกผลการแก้ไขความเสี่ยง' },
     history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' },
-    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน (จป.) และพื้นที่หลัก / โซน' }
+    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน (จป.) และพื้นที่หลัก (Section) / โซน' }
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1327,7 +1327,7 @@
         <thead>
           <tr>
             <th>รหัส / วันที่</th>
-            <th>พื้นที่ / โซน</th>
+            <th>พื้นที่หลัก (Section) / โซน</th>
             <th>รายละเอียด &amp; ผู้รายงาน</th>
             <th>สถานะ</th>
             <th style="text-align:right;">จัดการ</th>
@@ -1378,7 +1378,7 @@
         <form id="adminEditReportForm">
           <div class="form-grid">
             <div class="form-group">
-              <label>พื้นที่หลัก</label>
+              <label>พื้นที่หลัก (Section)</label>
               <input type="text" id="editRepSection" value="${escapeHtml(report.section || '')}" required>
             </div>
             <div class="form-group">
@@ -1559,7 +1559,7 @@
     }
 
     if (!areaData.length) {
-      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายการพื้นที่ในชีต Areas</div>';
+      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายการพื้นที่หลัก (Section) ในชีต Areas</div>';
       return;
     }
     listEl.innerHTML = areaData.map(a => `
@@ -1575,7 +1575,7 @@
     const zoneInput = document.getElementById('adminNewZone');
     const section = (secInput?.value || '').trim();
     const areaName = (zoneInput?.value || '').trim();
-    if (!section || !areaName) return showToast('กรุณากรอกทั้งพื้นที่หลักและชื่อโซน (Zone)', 'error');
+    if (!section || !areaName) return showToast('กรุณากรอกทั้งพื้นที่หลัก (Section) และชื่อโซน (Zone)', 'error');
 
     const btn = document.getElementById('adminAddAreaBtn');
     btn.disabled = true;
@@ -1587,7 +1587,7 @@
         areaName: areaName
       });
       if (res && res.success) {
-        showToast(res.message || 'เพิ่มพื้นที่สำเร็จ');
+        showToast(res.message || 'เพิ่มพื้นที่หลัก (Section) / โซนสำเร็จ');
         zoneInput.value = '';
         loadMasterData();
       } else {
@@ -1597,7 +1597,7 @@
       showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
     }
     btn.disabled = false;
-    btn.textContent = '+ เพิ่มพื้นที่ / โซน เข้าระบบ';
+    btn.textContent = '+ เพิ่มพื้นที่หลัก (Section) / โซน เข้าระบบ';
   }
 
   async function submitAdminDeleteArea(section, areaName) {
@@ -1734,7 +1734,7 @@
     listEl.innerHTML = drafts.map((d, idx) => {
       const p = d.payload || {};
       const imgCount = Array.isArray(p.beforeImages) ? p.beforeImages.length : 0;
-      const areaLabel = [p.section, p.zone].filter(Boolean).join(' / ') || 'ยังไม่ระบุพื้นที่';
+      const areaLabel = [p.section, p.zone].filter(Boolean).join(' / ') || 'ยังไม่ระบุพื้นที่หลัก (Section)';
       return `
         <div class="draft-item">
           <div class="draft-item-info">
@@ -2183,7 +2183,7 @@
       }
       const sections = [...new Set(areaData.map(a => a.section).filter(Boolean))];
       const sectionSelect = document.getElementById('sectionSelect');
-      sectionSelect.innerHTML = '<option value="">เลือกพื้นที่หลัก</option>';
+      sectionSelect.innerHTML = '<option value="">เลือกพื้นที่หลัก (Section)</option>';
       sections.forEach(sec => { const opt = document.createElement('option'); opt.value = sec; opt.textContent = sec; sectionSelect.appendChild(opt); });
       updateZoneOptions();
       populateReportAreaFilter();
@@ -2418,10 +2418,10 @@
   function openLineShareModal(type, info, localImageObj = null) {
     const existing = document.getElementById('lineShareBackdrop'); if (existing) existing.remove();
     const defaultMessageText = type === 'positive'
-      ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก (จป.): ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
+      ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก (จป.): ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
       : type === 'report'
-      ? `⚠️ [แจ้งพบความเสี่ยง - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียด: ${info.unsafeCondition}\nผู้รับผิดชอบ: ${info.supervisor}\nผู้รายงาน: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
-      : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่ / โซน (Zone): ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ (จป.): ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
+      ? `⚠️ [แจ้งพบความเสี่ยง - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียด: ${info.unsafeCondition}\nผู้รับผิดชอบ: ${info.supervisor}\nผู้รายงาน: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
+      : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ (จป.): ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
 
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';
@@ -2511,7 +2511,7 @@
   function exportReportsToExcel() {
     const targetList = (Array.isArray(filteredRiskReports) && filteredRiskReports.length > 0) ? filteredRiskReports : allRiskReports;
     if (!targetList.length) return showToast('ไม่มีข้อมูลรายการให้ส่งออก', 'error');
-    const headers = ['รหัสรายงาน', 'วันและเวลาที่พบ', 'พื้นที่หลัก', 'โซน (Zone)', 'ตำแหน่งที่พบ', 'ประเภทการรายงาน', 'รายละเอียด', 'อุบัติเหตุที่อาจเกิดขึ้น', 'แนวทางควบคุม', 'ผู้รายงาน', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่แก้ไข', 'ผู้แก้ไข', 'ผลการแก้ไข', 'ผู้ตรวจสอบ', 'ภาพก่อนแก้ไข', 'ภาพหลังแก้ไข'];
+    const headers = ['รหัสรายงาน', 'วันและเวลาที่พบ', 'พื้นที่หลัก (Section)', 'โซน (Zone)', 'ตำแหน่งที่พบ', 'ประเภทการรายงาน', 'รายละเอียด', 'อุบัติเหตุที่อาจเกิดขึ้น', 'แนวทางควบคุม', 'ผู้รายงาน', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่แก้ไข', 'ผู้แก้ไข', 'ผลการแก้ไข', 'ผู้ตรวจสอบ', 'ภาพก่อนแก้ไข', 'ภาพหลังแก้ไข'];
     const rows = targetList.map(r => { const c = (r.corrections || [])[0] || {}; return [r.reportId, r.reportDateTime, r.section, r.areaName, r.locationDetail, r.hazardCategory, r.unsafeCondition, r.potentialIncident, r.longTermControl, r.reporter, r.supervisor, r.status, c.correctionDateTime || '', c.correctedBy || '', c.correctionDetail || '', c.recordedBy || '', r.beforeImageUrl || '', c.afterImageUrl || '']; });
     if (typeof XLSX !== 'undefined') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'SafeTrack'); XLSX.writeFile(wb, 'SafeTrack_Report.xlsx'); }
   }
@@ -2526,7 +2526,7 @@
 
   function populateReportAreaFilter() {
     const select = document.getElementById('reportAreaFilter'), prev = select.value;
-    select.innerHTML = '<option value="">ทุกพื้นที่</option>';
+    select.innerHTML = '<option value="">ทุกพื้นที่หลัก (Section)</option>';
     const sections = [...new Set([...areaData.map(a => a.section), ...allRiskReports.map(r => r.section)].filter(Boolean))];
     sections.forEach(sec => { const opt = document.createElement('option'); opt.value = sec; opt.textContent = sec; select.appendChild(opt); });
     if (sections.includes(prev)) select.value = prev;
@@ -2567,7 +2567,7 @@
     const isPos = report.status === 'บันทึกการสังเกตการณ์แล้ว' || String(report.hazardCategory || '').includes('Safe Act');
     const corrections = Array.isArray(report.corrections) ? report.corrections : [];
     const latestCorrection = corrections[corrections.length - 1] || null;
-    container.innerHTML = `<div style="margin-bottom:12px;"><span class="report-status ${statusCls}">${escapeHtml(report.status)}</span></div><div class="detail-section-title">1. ข้อมูลที่ตรวจพบ</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">วันและเวลาที่พบ</div><div class="detail-value">${escapeHtml(report.reportDateTime)}</div></div><div class="detail-item"><div class="detail-label">ผู้รายงาน</div><div class="detail-value">${escapeHtml(report.reporter)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่ / โซน (Zone)</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item"><div class="detail-label">ตำแหน่งที่พบ</div><div class="detail-value">${escapeHtml(report.locationDetail)}</div></div><div class="detail-item"><div class="detail-label">ประเภทการรายงาน</div><div class="detail-value">${escapeHtml(report.hazardCategory)}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>${isPos ? `<div class="detail-section-title">2. ภาพถ่ายประกอบ</div><div>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Safe Act')}</div>` : `<div class="detail-section-title">2. ผลการแก้ไข &amp; Before/After</div><div class="ba-image-grid"><div class="ba-image-card"><span class="ba-badge before">ก่อนแก้ไข</span>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Before')}</div><div class="ba-image-card"><span class="ba-badge after">หลังแก้ไข</span>${latestCorrection ? renderDriveImageHtml(latestCorrection.afterImageFileId, latestCorrection.afterImageUrl, 'After') : '<div class="detail-value" style="color:var(--muted);">ยังไม่มีภาพหลังแก้ไข</div>'}</div></div>`}`;
+    container.innerHTML = `<div style="margin-bottom:12px;"><span class="report-status ${statusCls}">${escapeHtml(report.status)}</span></div><div class="detail-section-title">1. ข้อมูลที่ตรวจพบ</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">วันและเวลาที่พบ</div><div class="detail-value">${escapeHtml(report.reportDateTime)}</div></div><div class="detail-item"><div class="detail-label">ผู้รายงาน</div><div class="detail-value">${escapeHtml(report.reporter)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่หลัก (Section) / โซน (Zone)</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item"><div class="detail-label">ตำแหน่งที่พบ</div><div class="detail-value">${escapeHtml(report.locationDetail)}</div></div><div class="detail-item"><div class="detail-label">ประเภทการรายงาน</div><div class="detail-value">${escapeHtml(report.hazardCategory)}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>${isPos ? `<div class="detail-section-title">2. ภาพถ่ายประกอบ</div><div>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Safe Act')}</div>` : `<div class="detail-section-title">2. ผลการแก้ไข &amp; Before/After</div><div class="ba-image-grid"><div class="ba-image-card"><span class="ba-badge before">ก่อนแก้ไข</span>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Before')}</div><div class="ba-image-card"><span class="ba-badge after">หลังแก้ไข</span>${latestCorrection ? renderDriveImageHtml(latestCorrection.afterImageFileId, latestCorrection.afterImageUrl, 'After') : '<div class="detail-value" style="color:var(--muted);">ยังไม่มีภาพหลังแก้ไข</div>'}</div></div>`}`;
     const card = document.getElementById('allReportDetailCard'); card.classList.remove('form-hidden'); card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -2597,7 +2597,7 @@
 
   function selectReportForCorrection(report) {
     selectedCorrectionReport = report;
-    document.getElementById('selectedReportDetail').innerHTML = `<div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่ / โซน</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>`;
+    document.getElementById('selectedReportDetail').innerHTML = `<div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่หลัก (Section) / โซน</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>`;
     document.getElementById('selectedReportCard').classList.remove('form-hidden'); document.getElementById('correctionFormCard').classList.remove('form-hidden'); resetCorrectionForm(true);
   }
 
@@ -2635,9 +2635,9 @@
     const maxArea = areaGroups[0] ? areaGroups[0].total : 1;
     document.getElementById('areaReportsChart').innerHTML = !areaGroups.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaGroups.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:${chartColors[i % chartColors.length]}"></div></div><div class="bar-value">${g.total}</div></div>`).join('')}</div>`;
     renderMonthlyTrend(allReportsForTrend || reports);
-    document.getElementById('areaSummaryTable').innerHTML = areaGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่ / โซน</th><th class="num">ทั้งหมด</th></tr></thead><tbody>${areaGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
+    document.getElementById('areaSummaryTable').innerHTML = areaGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section) / โซน</th><th class="num">ทั้งหมด</th></tr></thead><tbody>${areaGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
     document.getElementById('hazardSummaryTable').innerHTML = catGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>ประเภท</th><th class="num">จำนวน</th></tr></thead><tbody>${catGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
-    document.getElementById('dashboardLatestTable').innerHTML = reports.length ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>พื้นที่ / โซน</th><th>ประเภท</th><th>สถานะ</th></tr></thead><tbody>${reports.slice(0, 10).map(r => `<tr><td>${escapeHtml(r.reportId)}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.hazardCategory)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
+    document.getElementById('dashboardLatestTable').innerHTML = reports.length ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>พื้นที่หลัก (Section) / โซน</th><th>ประเภท</th><th>สถานะ</th></tr></thead><tbody>${reports.slice(0, 10).map(r => `<tr><td>${escapeHtml(r.reportId)}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.hazardCategory)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
   }
 
   function renderMonthlyTrend(reports) {
@@ -2712,7 +2712,7 @@
                 <circle cx="27" cy="22" r="4" fill="#ffffff"/>
                 <text x="38" y="25.5" font-family="Prompt, Sarabun, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">แบบแจ้งความเสี่ยง / Safe Act</text>
                 <rect x="22" y="42" width="84" height="17" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-                <text x="27" y="53.5" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">พื้นที่ / โซน (Zone)</text>
+                <text x="27" y="53.5" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">Section / โซน (Zone)</text>
                 <rect x="114" y="42" width="84" height="17" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
                 <text x="119" y="53.5" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">ประเภทการรายงาน</text>
                 <rect x="22" y="65" width="176" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
@@ -2729,7 +2729,7 @@
                 <span class="guide-step-num">1</span>
                 <span class="guide-step-title">แจ้งความเสี่ยง / สังเกตการณ์เชิงบวก</span>
               </div>
-              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่ โซน (Zone) ประเภทการรายงาน แนบรูปและวาดวงกลม/ลูกศรชี้จุดเสี่ยงได้สูงสุด 6 รูป (รองรับโหมด Offline Draft)</div>
+              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่หลัก (Section) โซน (Zone) ประเภทการรายงาน แนบรูปและวาดวงกลม/ลูกศรชี้จุดเสี่ยงได้สูงสุด 6 รูป (รองรับโหมด Offline Draft)</div>
             </div>
           </div>
 
@@ -2739,7 +2739,7 @@
                 <rect width="220" height="146" fill="#ecfdf5"/>
                 <rect x="22" y="12" width="176" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
                 <text x="32" y="30" font-family="Prompt, Sarabun, sans-serif" font-size="10" font-weight="700" fill="#d97706">⚠️ แจ้งพบความเสี่ยง / 🌟 คำชม</text>
-                <text x="32" y="45" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">รหัส: RSK-xxxx | พื้นที่ / โซน (Zone)</text>
+                <text x="32" y="45" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">รหัส: RSK-xxxx | Section / Zone</text>
                 <text x="32" y="59" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">แก้ไข/พิมพ์ปรับข้อความได้เอง ✏️</text>
                 <text x="32" y="73" font-family="Sarabun, sans-serif" font-size="8.5" font-weight="600" fill="#087d79">คัดลอกข้อความให้อัตโนมัติ ✓</text>
                 <rect x="22" y="94" width="176" height="36" rx="18" fill="#06c755"/>
@@ -2812,7 +2812,7 @@
                 <span class="guide-step-num">4</span>
                 <span class="guide-step-title">Dashboard, ส่งออกรายงาน และโหมดแอดมิน</span>
               </div>
-              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อ จป. กับพื้นที่</div>
+              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อ จป. กับพื้นที่หลัก (Section)</div>
             </div>
           </div>
         </div>
