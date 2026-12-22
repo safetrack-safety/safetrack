@@ -2855,18 +2855,24 @@
       return;
     }
     const mainStyle = document.querySelector('head style')?.outerHTML || '';
-    const extraPrintCss = `
+const extraPrintCss = `
       <style>
-        body { background: #fff !important; padding: 18px !important; color: #1c2833 !important; }
+        body { background: #fff !important; padding: 14px !important; color: #1c2833 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .dashboard-toolbar, .btn, button, .message { display: none !important; }
-        .dashboard-stats { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; margin-bottom: 14px !important; }
-        .dashboard-chart-grid, .dashboard-table-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
-        .ba-image-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 14px !important; break-inside: avoid; }
-        .card, .stat-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
-        .donut-svg { width: 120px !important; height: 120px !important; flex: 0 0 120px !important; }
+        .dashboard-stats { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; margin-bottom: 12px !important; }
+        .dashboard-chart-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; margin-bottom: 12px !important; }
+        .dashboard-table-grid { display: grid !important; grid-template-columns: 1fr !important; gap: 10px !important; }
+        .ba-image-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; break-inside: avoid; }
+        .card, .stat-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 14px !important; break-inside: avoid; page-break-inside: avoid; }
+        .stat-card { padding: 12px !important; }
+        .stat-value { font-size: 24px !important; margin: 6px 0 2px !important; }
+        .donut-svg { width: 105px !important; height: 105px !important; flex: 0 0 105px !important; }
+        .table-responsive { overflow: visible !important; }
+        table.dashboard-data-table { width: 100% !important; font-size: 11.5px !important; table-layout: auto !important; }
+        table.dashboard-data-table th, table.dashboard-data-table td { padding: 6px 8px !important; white-space: normal !important; word-break: break-word !important; }
         @media print {
           body { padding: 0 !important; }
-          @page { size: A4; margin: 10mm; }
+          @page { size: A4 portrait; margin: 10mm; }
         }
       </style>
     `;
