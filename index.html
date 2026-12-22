@@ -2119,7 +2119,7 @@
 
   async function loadMasterData() {
     try {
-      const res = await callSafeTrackApi('getMasterData');
+      const res = await callSafeTrackApi('getInitialMasterData');
       if (res && res.success) {
         areaData = Array.isArray(res.areas) ? res.areas : [];
         userData = Array.isArray(res.users) ? res.users : [];
@@ -2305,7 +2305,7 @@
   /* ==================== LOAD DATA & DASHBOARD ==================== */
   async function loadFullSystemData(showFeedback = false) {
     try {
-      const res = await callSafeTrackApi('getAllRiskReports');
+      const res = await callSafeTrackApi('getSafeTrackFullDataset');
       if (res && res.success) {
         allRiskReports = Array.isArray(res.reports) ? res.reports : [];
         populateDashboardMonthOptions();
@@ -2747,7 +2747,7 @@
     try {
       const res = await callSafeTrackApi('getActivityHistory');
       if (res && res.success) {
-        allHistoryData = Array.isArray(res.history) ? res.history : [];
+        allHistoryData = Array.isArray(res.data) ? res.data : [];
         document.getElementById('historyTotal').textContent = allHistoryData.length;
         document.getElementById('historyReportTotal').textContent = allHistoryData.filter(h => h.type === 'report').length;
         document.getElementById('historyCorrectionTotal').textContent = allHistoryData.filter(h => h.type === 'correction').length;
