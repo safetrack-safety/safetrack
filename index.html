@@ -2931,15 +2931,68 @@
     executePrintWindow(r.reportId, html);
   }
 
+function buildSingleReportPrintHtml(r) {
+    const corrections = Array.isArray(r.corrections) ? r.corrections : [];
+    const latestCorr = corrections[corrections.length - 1] || null;
+    const isPos = r.status === 'บันทึกการสังเกตการณ์แล้ว' || String(r.hazardCategory || '').includes('Safe Act');
+    const beforeImg = getDriveDisplayUrl(r.beforeImageFileId, r.beforeImageUrl, 'w1000');
+    const afterImg = latestCorr ? getDriveDisplayUrl(latestCorr.afterImageFileId, latestCorr.afterImageUrl, 'w1000') : '';
+
+    return `
+      <div style="page-break-after:always; break-after:page; padding-bottom:10px;">
+        <div style="border-bottom:2px solid #142b45; padding-bottom:10px; margin-bottom:14px;">
+          <h2 style="margin:0; font-family:'Prompt',sans-serif; color:#142b45;">รายงานความเสี่ยงและผลการแก้ไข: ${escapeHtml(r.reportId)}</h2>
+          <div style="font-size:12px; color:#64748b;">${escapeHtml(BRAND_CONFIG.companyName)} | พิมพ์เมื่อ: ${new Date().toLocaleString('th-TH')}</div>
+        </div>
+        <div class="detail-grid" style="margin-bottom:14px;">
+          <div class="detail-item"><span class="detail-label">วันเวลาที่พบ</span><span class="detail-value">${escapeHtml(r.reportDateTime || '-')}</span></div>
+          <div class="detail-item"><span class="detail-label">ผู้รายงาน</span><span class="detail-value">${escapeHtml(r.reporter || '-')}</span></div>
+          <div class="detail-item"><span class="detail-label">พื้นที่หลัก (Section) / โซน</span><span class="detail-value">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</span></div>
+          <div class="detail-item"><span class="detail-label">ตำแหน่งที่พบ</span><span class="detail-value">${escapeHtml(r.locationDetail || '-')}</span></div>
+          <div class="detail-item"><span class="detail-label">ประเภทการรายงาน</span><span class="detail-value">${escapeHtml(r.hazardCategory || '-')}</span></div>
+          <div class="detail-item"><span class="detail-label">สถานะปัจจุบัน</span><span class="detail-value">${escapeHtml(r.status || '-')}</span></div>
+        </div>
+        <div class="detail-section-title">รายละเอียดที่พบ</div>
+        <p style="background:#f8fafc; padding:10px 12px; border-radius:8px; border-left:3px solid #0e9f9a; margin:0 0 12px;">${escapeHtml(r.unsafeCondition || '-')}</p>
+        ${r.potentialIncident ? `<div class="detail-section-title">เหตุการณ์หรืออุบัติเหตุที่อาจเกิดขึ้น</div><p style="background:#f8fafc; padding:10px 12px; border-radius:8px; margin:0 0 12px;">${escapeHtml(r.potentialIncident)}</p>` : ''}
+        ${latestCorr ? `<div class="detail-section-title">ผลการแก้ไข (${escapeHtml(latestCorr.correctedBy || '-')})</div><p style="background:#e7f6ef; padding:10px 12px; border-radius:8px; border-left:3px solid #1b8a5a; margin:0 0 12px;">${escapeHtml(latestCorr.correctionDetail || '-')}</p>` : ''}
+        <div class="detail-section-title">${isPos ? 'ภาพถ่ายประกอบ (Safe Act)' : 'ภาพถ่ายเปรียบเทียบก่อน - หลังการแก้ไข (Before / After)'}</div>
+        ${isPos ? `
+          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc; text-align:center;">
+            ${beforeImg ? `<img src="${escapeHtml(beforeImg)}" style="max-width:100%; max-height:360px; object-fit:contain; border-radius:8px;">` : '<div style="font-size:12px; color:#94a3b8; padding:24px 0;">ไม่มีภาพถ่ายประกอบ</div>'}
+          </div>
+        ` : `
+          <div class="ba-image-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; margin-top:10px; break-inside:avoid;">
+            <div class="ba-image-card" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc;">
+              <div class="ba-badge before" style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; margin-bottom:8px; background:#fdecec; color:#d64545;">ก่อนแก้ไข (Before)</div>
+              ${beforeImg ? `<img src="${escapeHtml(beforeImg)}" style="width:100%; max-height:280px; object-fit:contain; border-radius:8px; border:1px solid #cbd5e1; background:#fff; display:block;">` : '<div style="font-size:12px; color:#94a3b8; padding:24px 0; text-align:center;">ไม่มีภาพถ่ายก่อนแก้ไข</div>'}
+            </div>
+            <div class="ba-image-card" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc;">
+              <div class="ba-badge after" style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; margin-bottom:8px; background:#e7f6ef; color:#1b8a5a;">หลังแก้ไข (After)</div>
+              ${afterImg ? `<img src="${escapeHtml(afterImg)}" style="width:100%; max-height:280px; object-fit:contain; border-radius:8px; border:1px solid #cbd5e1; background:#fff; display:block;">` : '<div style="font-size:12px; color:#94a3b8; padding:24px 0; text-align:center;">ยังไม่มีภาพถ่ายหลังแก้ไข</div>'}
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
   function printFilteredReports() {
     const list = filteredRiskReports.length ? filteredRiskReports : allRiskReports;
-    executePrintWindow('SafeTrack', list.map(r => `<div style="page-break-after:always"><h2>${escapeHtml(r.reportId)} - ${escapeHtml(r.locationDetail)}</h2><p>${escapeHtml(r.unsafeCondition)}</p></div>`).join(''));
+    if (!list.length) return showToast('ไม่มีรายการสำหรับพิมพ์', 'error');
+    executePrintWindow('SafeTrack - รายการทั้งหมด', list.map(r => buildSingleReportPrintHtml(r)).join(''));
   }
 
   function printDashboard() {
     const sec = document.getElementById('page-dashboard');
     if (!sec) return;
-    executePrintWindow('SafeTrack Dashboard', sec.innerHTML);
+    const headerHtml = `
+      <div style="border-bottom:2px solid #142b45; padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="margin:0; font-family:'Prompt',sans-serif; color:#142b45;">สรุปภาพรวมระบบ ${escapeHtml(BRAND_CONFIG.systemName)} (Dashboard)</h2>
+        <div style="font-size:12px; color:#64748b;">${escapeHtml(BRAND_CONFIG.companyName)} | พิมพ์เมื่อ: ${new Date().toLocaleString('th-TH')}</div>
+      </div>
+    `;
+    executePrintWindow('SafeTrack Dashboard', headerHtml + sec.innerHTML);
   }
 
   /* ==================== HELPERS & MODALS ==================== */
