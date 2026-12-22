@@ -172,18 +172,6 @@
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
     .admin-chip-del:hover { background: #fecaca; }
-    .btn-edit-pill {
-      background: #fef9c3; color: #854d0e; border: 1px solid #fde047;
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
-      font-family: var(--font-display); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .btn-edit-pill:hover { background: #fef08a; }
-    .btn-del-pill {
-      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
-      font-family: var(--font-display); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .btn-del-pill:hover { background: #fecaca; }
 
     .content-area { padding: 24px 28px 88px; max-width: 1320px; width: 100%; margin: 0 auto; }
 
@@ -292,7 +280,6 @@
     .bar-track { height: 12px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
     .bar-value { text-align: right; font-weight: 700; color: var(--navy); font-family: var(--font-display); }
-    .trend-svg { width: 100%; height: 215px; display: block; }
 
     .table-responsive { width: 100%; overflow-x: auto; }
     table.dashboard-data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -344,16 +331,12 @@
     .multi-item-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
     .multi-annotate-btn {
       padding: 4px 6px; border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e;
-      border-radius: 6px; font-size: 11px; font-weight: 700;
-      cursor: pointer; font-family: var(--font-display);
+      border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font-display);
     }
-    .multi-annotate-btn:hover { background: #ccfbf1; }
     .multi-remove-btn {
       padding: 4px 6px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
-      border-radius: 6px; font-size: 11px; font-weight: 700;
-      cursor: pointer; font-family: var(--font-display);
+      border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font-display);
     }
-    .multi-remove-btn:hover { background: #fee2e2; }
 
     .markup-toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
@@ -374,13 +357,9 @@
     .color-dot-btn.active { box-shadow: 0 0 0 2.5px var(--navy); transform: scale(1.12); }
     .markup-canvas-wrap {
       background: #0f172a; border-radius: 12px; padding: 8px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; touch-action: none;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none;
     }
-    #markupCanvas {
-      max-width: 100%; max-height: 58vh; border-radius: 6px;
-      cursor: crosshair; display: block; touch-action: none;
-    }
+    #markupCanvas { max-width: 100%; max-height: 58vh; border-radius: 6px; cursor: crosshair; display: block; touch-action: none; }
 
     .button-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
     .btn {
@@ -391,17 +370,11 @@
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%); color: #fff; box-shadow: 0 4px 12px rgba(14, 159, 154, 0.25); }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(14, 159, 154, 0.35); }
     .btn-secondary { background: #eef2f6; color: var(--navy); }
-    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
-    .btn-line { background: #06c755; color: #fff; box-shadow: 0 4px 12px rgba(6, 199, 85, 0.25); }
-    .btn-line:hover:not(:disabled) { background: #05b34c; transform: translateY(-1px); }
-    .btn-excel { background: #1d6f42; color: #fff; box-shadow: 0 4px 12px rgba(29, 111, 66, 0.22); }
-    .btn-excel:hover:not(:disabled) { background: #165834; transform: translateY(-1px); }
-    .btn-orange { background: linear-gradient(135deg, var(--orange) 0%, #d97706 100%); color: #fff; box-shadow: 0 4px 12px rgba(243, 146, 0, 0.25); }
-    .btn-orange:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-line { background: #06c755; color: #fff; }
+    .btn-excel { background: #1d6f42; color: #fff; }
+    .btn-orange { background: linear-gradient(135deg, var(--orange) 0%, #d97706 100%); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
     .btn-small { padding: 7px 13px; font-size: 12.5px; border-radius: 8px; }
 
     .message { padding: 13px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; display: none; }
@@ -435,14 +408,6 @@
       font-size: 13.5px; color: var(--text); background: var(--surface-soft);
       padding: 9px 12px; border-radius: 8px; border-left: 3px solid var(--teal);
     }
-    .tag {
-      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 600;
-      background: var(--teal-soft); color: var(--teal-dark); margin-bottom: 8px;
-    }
-    .tag.haz-act { background: #fff4e5; color: #b45309; }
-    .tag.haz-condition { background: #fef2f2; color: #b91c1c; }
-    .tag.haz-positive { background: var(--positive-soft); color: var(--positive); }
     .report-status { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; font-family: var(--font-display); }
     .report-status.pending { background: var(--warning-soft); color: var(--warning); }
     .report-status.completed { background: var(--success-soft); color: var(--success); }
@@ -466,8 +431,6 @@
     .ba-badge.before { background: var(--danger-soft); color: var(--danger); }
     .ba-badge.after { background: var(--success-soft); color: var(--success); }
     .report-detail-image { width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); background: #fff; display: block; cursor: pointer; }
-    .before-image-link { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--teal-dark); font-weight: 600; text-decoration: none; }
-    .before-image-link:hover { text-decoration: underline; }
 
     .history-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
     .history-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
@@ -500,7 +463,6 @@
       color: #fff; font-family: var(--font-display); font-size: 14px; font-weight: 700;
       cursor: pointer; box-shadow: 0 10px 24px rgba(243, 146, 0, 0.35); transition: all 0.2s ease;
     }
-    .fab-add-report:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(243, 146, 0, 0.45); }
     .fab-add-report.hidden { display: none; }
 
     .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
@@ -528,19 +490,6 @@
       border-radius: 8px; font-size: 18px; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .line-edit-textarea {
-      width: 100%; min-height: 220px; background: #f8fafc; border: 1.5px solid #cbd5e1;
-      border-radius: 10px; padding: 13px; font-size: 13.5px; font-family: var(--font-body);
-      color: #1c2833; line-height: 1.55; margin-bottom: 14px; resize: vertical;
-    }
-    .line-edit-textarea:focus {
-      outline: none; border-color: #06c755; background: #fff; box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.16);
-    }
-    .line-tip-box {
-      background: #fff8eb; border: 1px solid #fde2a7; color: #8a5300;
-      border-radius: 10px; padding: 10px 13px; font-size: 12.5px; margin-bottom: 12px; line-height: 1.5;
-    }
-
     .lightbox-backdrop {
       position: fixed; inset: 0; background: rgba(10, 18, 30, 0.88); z-index: 9900;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -549,30 +498,10 @@
     .lightbox-img { max-width: 95vw; max-height: 82vh; object-fit: contain; border-radius: 10px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); background: #fff; }
     .lightbox-caption { color: #fff; font-size: 13px; margin-top: 10px; font-family: var(--font-display); text-align: center; }
 
-    .guide-step-list { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 18px; }
-    .guide-step-card {
-      display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center;
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface-soft);
-    }
-    .guide-visual-box {
-      width: 210px; height: 140px; border-radius: 10px; overflow: hidden;
-      background: #fff; border: 1px solid #dbe4ee; display: flex;
-      align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .guide-step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .guide-step-num {
-      width: 24px; height: 24px; border-radius: 999px; background: var(--teal); color: #fff;
-      font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .guide-step-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: var(--navy); }
-    .guide-step-desc { font-size: 13px; color: #475569; line-height: 1.5; }
-
     .mobile-header { display: none; }
     .mobile-bottom-nav { display: none; }
     @media (max-width: 992px) {
-      .sidebar { display: none; }
-      .topbar { display: none; }
+      .sidebar, .topbar { display: none; }
       .mobile-header {
         display: block; position: sticky; top: 0; z-index: 30;
         background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
@@ -583,37 +512,25 @@
       .mobile-brand .brand-logo-box { width: 36px; height: 36px; border-radius: 10px; }
       .mobile-brand .brand-title { font-size: 15.5px; white-space: nowrap; }
       .mobile-brand .brand-subtitle { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px; }
-
       .mobile-bottom-nav {
         display: grid; grid-template-columns: repeat(5, 1fr);
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
         background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
-        border-top: 2px solid var(--teal);
-        box-shadow: 0 -6px 20px rgba(14, 31, 51, 0.25);
-        padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+        border-top: 2px solid var(--teal); padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
       }
       .mobile-bottom-nav .nav-item {
-        position: relative; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 3px;
-        padding: 6px 2px; border-radius: 10px; background: transparent;
-        color: rgba(255, 255, 255, 0.68); font-size: 11px; font-weight: 500;
-        text-align: center; transform: none;
+        position: relative; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 10px;
+        background: transparent; color: rgba(255, 255, 255, 0.68); font-size: 11px;
       }
-      .mobile-bottom-nav .nav-item svg { width: 20px; height: 20px; opacity: 0.82; }
-      .mobile-bottom-nav .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; transform: none; }
       .mobile-bottom-nav .nav-item.active {
-        background: rgba(14, 159, 154, 0.24); color: #5eead4;
-        font-weight: 700; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.35);
+        background: rgba(14, 159, 154, 0.24); color: #5eead4; font-weight: 700;
       }
-      .mobile-bottom-nav .nav-item.active svg { color: #5eead4; opacity: 1; }
       .mobile-bottom-nav .mobile-nav-badge {
-        position: absolute; top: 3px; right: 14%;
-        background: var(--orange); color: #fff; font-size: 10px; font-weight: 700;
-        padding: 1px 5px; border-radius: 999px; min-width: 17px; line-height: 1.3;
-        display: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        position: absolute; top: 3px; right: 14%; background: var(--orange); color: #fff;
+        font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; display: none;
       }
       .mobile-bottom-nav .mobile-nav-badge.show { display: inline-block; }
-
       .content-area { padding: 16px 14px 124px; }
       .dashboard-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .dashboard-chart-grid, .dashboard-table-grid, .report-filters, .history-filter-grid, .history-stats, .ba-image-grid { grid-template-columns: 1fr; }
@@ -623,15 +540,11 @@
       .form-grid, .detail-grid { grid-template-columns: 1fr; }
       .card { padding: 18px 16px; }
       .report-card { flex-direction: column; }
-      .report-card-main { width: 100%; }
       .bar-row { grid-template-columns: 105px 1fr 40px; gap: 8px; font-size: 12px; }
       .image-preview-wrap.multi-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .guide-step-card { grid-template-columns: 1fr; text-align: center; }
-      .guide-visual-box { margin: 0 auto; }
-      .guide-step-header { justify-content: center; }
     }
   </style>
-</head>
+</head
 <body>
 <div class="toast-container" id="toastContainer"></div>
 <button type="button" class="fab-add-report" id="fabAddReport">
@@ -743,7 +656,6 @@
           <button type="button" class="admin-tab-btn" data-admintab="areas" onclick="switchAdminTab('areas', this)">📍 จัดการพื้นที่หลัก (Section) / โซน (Zone)</button>
         </div>
 
-        <!-- TAB 1: จัดการรายงาน -->
         <div class="admin-tab-pane active" id="adminPane-reports">
           <div class="card">
             <div class="list-toolbar">
@@ -760,7 +672,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: จัดการรายชื่อผู้รายงาน -->
         <div class="admin-tab-pane" id="adminPane-users">
           <div class="card">
             <h2 class="card-title">เพิ่ม / ลบ รายชื่อผู้รายงาน</h2>
@@ -776,13 +687,11 @@
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-small" id="adminAddUserBtn" onclick="submitAdminAddUser()">+ เพิ่มรายชื่อเข้าระบบ</button>
-
             <div class="detail-section-title" style="margin-top:22px;">รายชื่อที่มีอยู่ในระบบปัจจุบัน (<span id="adminUserCount">0</span> คน)</div>
             <div class="admin-chip-list" id="adminUserChipList">กำลังโหลดรายชื่อ...</div>
           </div>
         </div>
 
-        <!-- TAB 3: จัดการพื้นที่หลัก (Section) / โซน -->
         <div class="admin-tab-pane" id="adminPane-areas">
           <div class="card">
             <h2 class="card-title">เพิ่ม / ลบ พื้นที่หลัก (Section) และ โซน (Zone)</h2>
@@ -799,7 +708,6 @@
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-small" id="adminAddAreaBtn" onclick="submitAdminAddArea()">+ เพิ่มพื้นที่หลัก (Section) / โซน เข้าระบบ</button>
-
             <div class="detail-section-title" style="margin-top:22px;">รายการพื้นที่หลัก (Section) และโซนในระบบ (<span id="adminAreaCount">0</span> รายการ)</div>
             <div class="admin-chip-list" id="adminAreaChipList">กำลังโหลดพื้นที่...</div>
           </div>
@@ -891,19 +799,19 @@
             <datalist id="zoneListDatalist"></datalist>
             <div class="form-grid">
               <div class="form-group">
-                <label for="reportDateTime"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>วันและเวลาที่พบ<span class="required">*</span></label>
+                <label for="reportDateTime">วันและเวลาที่พบ<span class="required">*</span></label>
                 <input type="datetime-local" id="reportDateTime" required>
               </div>
               <div class="form-group">
-                <label for="reporterSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>ชื่อผู้รายงาน<span class="required">*</span></label>
+                <label for="reporterSelect">ชื่อผู้รายงาน<span class="required">*</span></label>
                 <input type="text" id="reporterSelect" list="userListDatalist" placeholder="พิมพ์ชื่อผู้รายงาน" required>
               </div>
               <div class="form-group">
-                <label for="sectionSelect"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>พื้นที่หลัก (Section)<span class="required">*</span></label>
+                <label for="sectionSelect">พื้นที่หลัก (Section)<span class="required">*</span></label>
                 <select id="sectionSelect" required><option value="">กำลังโหลดพื้นที่หลัก (Section)...</option></select>
               </div>
               <div class="form-group">
-                <label for="zoneInput"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></span>โซน (Zone)<span class="required">*</span></label>
+                <label for="zoneInput">โซน (Zone)<span class="required">*</span></label>
                 <input type="text" id="zoneInput" list="zoneListDatalist" placeholder="เลือกหรือพิมพ์ชื่อโซน (Zone) เช่น Zone A, ชั้น 2" required>
               </div>
               <div class="form-group full">
@@ -911,7 +819,7 @@
                 <input type="text" id="locationDetail" placeholder="เช่น หน้าลิฟต์ขนของ ชั้น 3, ทางเดินข้างเครื่องจักรหมายเลข 2" required>
               </div>
               <div class="form-group">
-                <label for="hazardCategory"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></span>ประเภทการรายงาน<span class="required">*</span></label>
+                <label for="hazardCategory">ประเภทการรายงาน<span class="required">*</span></label>
                 <select id="hazardCategory" required>
                   <option value="">เลือกประเภทการรายงาน</option>
                   <option value="Unsafe Act (การกระทำที่ไม่ปลอดภัย)">Unsafe Act (การกระทำที่ไม่ปลอดภัย)</option>
@@ -939,9 +847,9 @@
                 <textarea id="longTermControl" placeholder="ระบุแนวทางป้องกันไม่ให้เกิดเหตุการณ์ซ้ำ (ถ้ามี)..."></textarea>
               </div>
               <div class="form-group full">
-                <label id="beforeImageLabel"><span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายประกอบ (สามารถกด ✏️ ชี้จุด/วาดวงกลมบนรูปได้)</label>
+                <label id="beforeImageLabel">ภาพถ่ายประกอบ (สามารถกด ✏️ ชี้จุด/วาดวงกลมบนรูปได้)</label>
                 <div class="upload-box">
-                  <label for="beforeImage" class="upload-btn-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>ถ่ายรูป / เลือกรูปภาพ (หลายรูปได้)</label>
+                  <label for="beforeImage" class="upload-btn-label">ถ่ายรูป / เลือกรูปภาพ (หลายรูปได้)</label>
                   <input type="file" id="beforeImage" accept="image/*" multiple>
                   <div class="hint" id="beforeImageHint">รองรับภาพจากกล้องมือถือ (สูงสุด 6 รูป) เมื่อเลือกรูปแล้วสามารถกดปุ่ม ✏️ ชี้จุด/วาดรูป บนภาพได้</div>
                   <div class="image-preview-wrap" id="beforePreviewWrap"><img id="beforePreview" class="image-preview" alt="ภาพประกอบ"></div>
@@ -951,7 +859,7 @@
             <div class="button-row">
               <button type="reset" class="btn btn-secondary" id="resetRiskBtn">ล้างข้อมูล</button>
               <button type="button" class="btn btn-orange" id="saveOfflineDraftBtn" onclick="saveCurrentFormToDraft()">💾 บันทึกแบบร่าง (Offline)</button>
-              <button type="submit" class="btn btn-primary" id="saveRiskBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>บันทึกรายงาน</button>
+              <button type="submit" class="btn btn-primary" id="saveRiskBtn">บันทึกรายงาน</button>
             </div>
           </form>
         </div>
@@ -1452,7 +1360,7 @@
     ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
     ctx.closePath(); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
   }
-  // ==================== PRINT & EXPORT (FIXED) ====================
+  // ==================== PRINT & EXPORT (FULL WITH BEFORE/AFTER IMAGES) ====================
   function executePrintWindow(title, bodyHtml) {
     const win = window.open('', '_blank');
     if (!win) {
@@ -1466,6 +1374,7 @@
         .dashboard-toolbar, .btn, button, .message { display: none !important; }
         .dashboard-stats { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; margin-bottom: 14px !important; }
         .dashboard-chart-grid, .dashboard-table-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+        .ba-image-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 14px !important; break-inside: avoid; }
         .card, .stat-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
         .donut-svg { width: 120px !important; height: 120px !important; flex: 0 0 120px !important; }
         @media print {
@@ -1491,24 +1400,56 @@
   function printCurrentRiskReport() {
     if (!currentReportForPrint) return;
     const r = currentReportForPrint;
+
+    const beforeUrls = Array.isArray(r.beforeImageUrls) && r.beforeImageUrls.length
+      ? r.beforeImageUrls
+      : (r.beforeImageUrl ? [r.beforeImageUrl] : []);
+    const afterUrls = Array.isArray(r.afterImageUrls) && r.afterImageUrls.length
+      ? r.afterImageUrls
+      : (r.afterImageUrl ? [r.afterImageUrl] : []);
+
+    const renderImagesHtml = (urls, altPrefix) => {
+      if (!urls.length) return '<div style="font-size:12px; color:#94a3b8; padding:24px 0; text-align:center;">ไม่มีภาพถ่ายประกอบ</div>';
+      return urls.map((u, i) => `<img src="${escapeHtml(u)}" alt="${altPrefix}-${i + 1}" style="width:100%; max-height:260px; object-fit:contain; border-radius:8px; border:1px solid #cbd5e1; background:#fff; margin-bottom:8px; display:block;">`).join('');
+    };
+
     const html = `
-      <div style="border-bottom:2px solid #142b45; padding-bottom:8px; margin-bottom:14px;">
-        <h2 style="margin:0; color:#142b45;">รายงานความเสี่ยง: ${escapeHtml(r.reportId)}</h2>
-        <div style="font-size:12px; color:#64748b;">${escapeHtml(BRAND_CONFIG.companyName)}</div>
+      <div style="border-bottom:2px solid #142b45; padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="margin:0; font-family:'Prompt',sans-serif; color:#142b45;">รายงานความเสี่ยงและผลการแก้ไข: ${escapeHtml(r.reportId)}</h2>
+        <div style="font-size:12px; color:#64748b;">${escapeHtml(BRAND_CONFIG.companyName)} | พิมพ์เมื่อ: ${new Date().toLocaleString('th-TH')}</div>
       </div>
-      <div class="detail-grid">
-        <div class="detail-item"><span class="detail-label">วันเวลาที่พบ</span><span class="detail-value">${escapeHtml(r.reportDateTime)}</span></div>
-        <div class="detail-item"><span class="detail-label">ผู้รายงาน</span><span class="detail-value">${escapeHtml(r.reporter)}</span></div>
-        <div class="detail-item"><span class="detail-label">พื้นที่หลัก / โซน</span><span class="detail-value">${escapeHtml(r.section)} / ${escapeHtml(r.zone)}</span></div>
-        <div class="detail-item"><span class="detail-label">ตำแหน่งที่พบ</span><span class="detail-value">${escapeHtml(r.locationDetail)}</span></div>
-        <div class="detail-item"><span class="detail-label">ประเภท</span><span class="detail-value">${escapeHtml(r.hazardCategory)}</span></div>
-        <div class="detail-item"><span class="detail-label">สถานะ</span><span class="detail-value">${escapeHtml(r.status)}</span></div>
+
+      <div class="detail-grid" style="margin-bottom:14px;">
+        <div class="detail-item"><span class="detail-label">วันเวลาที่พบ</span><span class="detail-value">${escapeHtml(r.reportDateTime || '-')}</span></div>
+        <div class="detail-item"><span class="detail-label">ผู้รายงาน</span><span class="detail-value">${escapeHtml(r.reporter || '-')}</span></div>
+        <div class="detail-item"><span class="detail-label">พื้นที่หลัก (Section) / โซน (Zone)</span><span class="detail-value">${escapeHtml(r.section || '-')} / ${escapeHtml(r.zone || '-')}</span></div>
+        <div class="detail-item"><span class="detail-label">ตำแหน่งที่พบ</span><span class="detail-value">${escapeHtml(r.locationDetail || '-')}</span></div>
+        <div class="detail-item"><span class="detail-label">ประเภทการรายงาน</span><span class="detail-value">${escapeHtml(r.hazardCategory || '-')}</span></div>
+        <div class="detail-item"><span class="detail-label">สถานะปัจจุบัน</span><span class="detail-value">${escapeHtml(r.status || '-')}</span></div>
       </div>
-      <div class="detail-section-title">รายละเอียดความเสี่ยง</div>
-      <p>${escapeHtml(r.unsafeCondition)}</p>
-      <div class="detail-section-title">เหตุการณ์ที่อาจเกิดขึ้น</div>
-      <p>${escapeHtml(r.potentialIncident || '-')}</p>
-      ${r.correctionDetail ? `<div class="detail-section-title">ผลการแก้ไข</div><p>${escapeHtml(r.correctionDetail)}</p>` : ''}
+
+      <div class="detail-section-title">รายละเอียดความเสี่ยงที่พบ</div>
+      <p style="background:#f8fafc; padding:10px 12px; border-radius:8px; border-left:3px solid #0e9f9a; margin:0 0 12px;">${escapeHtml(r.unsafeCondition || '-')}</p>
+
+      <div class="detail-section-title">เหตุการณ์หรืออุบัติเหตุที่อาจเกิดขึ้น</div>
+      <p style="background:#f8fafc; padding:10px 12px; border-radius:8px; margin:0 0 12px;">${escapeHtml(r.potentialIncident || '-')}</p>
+
+      ${r.correctionDetail ? `
+        <div class="detail-section-title">ผลการแก้ไข (${escapeHtml(r.correctedBy || 'ไม่ระบุผู้แก้ไข')})</div>
+        <p style="background:#e7f6ef; padding:10px 12px; border-radius:8px; border-left:3px solid #1b8a5a; margin:0 0 12px;">${escapeHtml(r.correctionDetail)}</p>
+      ` : ''}
+
+      <div class="detail-section-title">ภาพถ่ายเปรียบเทียบก่อน - หลังการแก้ไข (Before / After)</div>
+      <div class="ba-image-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; margin-top:10px; break-inside:avoid;">
+        <div class="ba-image-card" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc;">
+          <div class="ba-badge before" style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; margin-bottom:8px; background:#fdecec; color:#d64545;">ก่อนแก้ไข (Before)</div>
+          ${renderImagesHtml(beforeUrls, 'before')}
+        </div>
+        <div class="ba-image-card" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; background:#f8fafc;">
+          <div class="ba-badge after" style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; margin-bottom:8px; background:#e7f6ef; color:#1b8a5a;">หลังแก้ไข (After)</div>
+          ${renderImagesHtml(afterUrls, 'after')}
+        </div>
+      </div>
     `;
     executePrintWindow(r.reportId, html);
   }
@@ -1731,7 +1672,6 @@
       if (el) { el.textContent = pending; el.classList.toggle('show', pending > 0); }
     });
 
-    // Status Donut
     const statusEl = document.getElementById('statusOverview');
     if (statusEl) {
       const safeTotal = total || 1;
@@ -1753,7 +1693,6 @@
         </div>`;
     }
 
-    // Category Bars
     const actCount = list.filter(r => (r.hazardCategory || '').includes('Unsafe Act')).length;
     const condCount = list.filter(r => (r.hazardCategory || '').includes('Unsafe Condition')).length;
     const posCount = list.filter(r => (r.hazardCategory || '').includes('Safe Act')).length;
@@ -1767,7 +1706,6 @@
       </div>`;
     }
 
-    // Area chart & table
     const areaMap = {};
     list.forEach(r => {
       const k = r.section || 'ไม่ระบุ';
@@ -1789,7 +1727,6 @@
       areaTblEl.innerHTML = areaEntries.length ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section)</th><th class="num">ทั้งหมด</th><th class="num">รอแก้ไข</th><th class="num">แก้ไขแล้ว</th></tr></thead><tbody>${areaEntries.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td class="num">${v.total}</td><td class="num">${v.pending}</td><td class="num">${v.completed}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ยังไม่มีข้อมูล</div>';
     }
 
-    // Latest table
     const latestEl = document.getElementById('dashboardLatestTable');
     if (latestEl) {
       const top10 = list.slice(0, 10);
@@ -1859,6 +1796,13 @@
     const card = document.getElementById('allReportDetailCard');
     const body = document.getElementById('allReportDetail');
     card.classList.remove('form-hidden');
+
+    const beforeUrls = Array.isArray(r.beforeImageUrls) && r.beforeImageUrls.length ? r.beforeImageUrls : (r.beforeImageUrl ? [r.beforeImageUrl] : []);
+    const afterUrls = Array.isArray(r.afterImageUrls) && r.afterImageUrls.length ? r.afterImageUrls : (r.afterImageUrl ? [r.afterImageUrl] : []);
+    const imgBlock = (urls, label) => urls.length
+      ? urls.map(u => `<img src="${escapeHtml(u)}" class="report-detail-image" alt="${label}" onclick="openLightbox('${escapeHtml(u)}', '${escapeHtml(r.reportId)} - ${label}')" style="margin-bottom:8px;">`).join('')
+      : '<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:18px 0;">ไม่มีภาพถ่าย</div>';
+
     body.innerHTML = `
       <div class="detail-grid">
         <div class="detail-item"><span class="detail-label">รหัสรายงาน</span><span class="detail-value">${escapeHtml(r.reportId)}</span></div>
@@ -1871,6 +1815,11 @@
       <div class="detail-section-title">รายละเอียด</div>
       <p style="background:var(--surface-soft);padding:12px;border-radius:10px;">${escapeHtml(r.unsafeCondition)}</p>
       ${r.correctionDetail ? `<div class="detail-section-title">ผลการแก้ไข</div><p style="background:var(--success-soft);padding:12px;border-radius:10px;">${escapeHtml(r.correctionDetail)}</p>` : ''}
+      <div class="detail-section-title">ภาพถ่ายเปรียบเทียบก่อน - หลังการแก้ไข (Before / After)</div>
+      <div class="ba-image-grid">
+        <div class="ba-image-card"><span class="ba-badge before">ก่อนแก้ไข (Before)</span>${imgBlock(beforeUrls, 'Before')}</div>
+        <div class="ba-image-card"><span class="ba-badge after">หลังแก้ไข (After)</span>${imgBlock(afterUrls, 'After')}</div>
+      </div>
     `;
     card.scrollIntoView({ behavior: 'smooth' });
   }
@@ -1880,7 +1829,7 @@
     document.getElementById('pendingCount').textContent = `รายการรอแก้ไขทั้งหมด ${pending.length} รายการ`;
     const listEl = document.getElementById('correctionReportList');
     if (!pending.length) { listEl.innerHTML = '<div class="empty-state">🎉 ไม่มีรายการค้างรอแก้ไข</div>'; return; }
-    listEl.innerHTML = pending.map((r, i) => `
+    listEl.innerHTML = pending.map(r => `
       <div class="report-card">
         <div class="report-card-body">
           <div class="report-id">${escapeHtml(r.reportId)}</div>
@@ -1928,7 +1877,7 @@
     `).join('');
   }
 
-  // ==================== ADMIN & GUIDE STUBS ====================
+  // ==================== ADMIN & GUIDE ====================
   function handleAdminButtonClick() {
     if (isAdminMode) { switchPage('admin'); return; }
     const pin = prompt('กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):');
