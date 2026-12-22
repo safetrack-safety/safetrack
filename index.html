@@ -2792,9 +2792,38 @@
     openLineShareModal('report', text, null);
   }
 
-  function openLineShareModal(mode, text, imageObj) {
+function openLineShareModal(mode, textOrObj, imageObj) {
     const old = document.getElementById('lineShareBackdrop');
     if (old) old.remove();
+
+    let displayText = '';
+    if (textOrObj && typeof textOrObj === 'object') {
+      if (mode === 'correction') {
+        displayText =
+          `✅ แจ้งผลการแก้ไข SafeTrack (${textOrObj.reportId || '-'})\n` +
+          `🕒 วันเวลาแก้ไข: ${textOrObj.correctionDateTime || '-'}\n` +
+          `📍 พื้นที่: ${textOrObj.areaText || '-'} ${textOrObj.locationDetail ? '- ' + textOrObj.locationDetail : ''}\n` +
+          `🔧 รายละเอียดการแก้ไข: ${textOrObj.correctionDetail || '-'}\n` +
+          `👷 ผู้แก้ไข: ${textOrObj.correctedBy || '-'}\n` +
+          `📝 ผู้ตรวจสอบ/บันทึก: ${textOrObj.recordedBy || '-'}` +
+          (textOrObj.imageUrl ? `\n🖼️ รูปภาพหลังแก้ไข: ${textOrObj.imageUrl}` : '');
+      } else {
+        const icon = mode === 'positive' ? '🌟' : '⚠️';
+        const title = mode === 'positive' ? 'บันทึกการสังเกตการณ์เชิงบวก' : 'แจ้งพบความเสี่ยงใหม่';
+        displayText =
+          `${icon} ${title} SafeTrack (${textOrObj.reportId || '-'})\n` +
+          `🕒 วันเวลา: ${textOrObj.reportDateTime || '-'}\n` +
+          `📍 พื้นที่: ${textOrObj.areaText || '-'} ${textOrObj.locationDetail ? '- ' + textOrObj.locationDetail : ''}\n` +
+          `🏷️ ประเภท: ${textOrObj.hazardCategory || '-'}\n` +
+          `📝 รายละเอียด: ${textOrObj.unsafeCondition || '-'}\n` +
+          `👷 ผู้รายงาน: ${textOrObj.reporter || '-'}` +
+          (textOrObj.supervisor && textOrObj.supervisor !== '-' ? `\n👤 ผู้รับผิดชอบ: ${textOrObj.supervisor}` : '') +
+          (textOrObj.imageUrl ? `\n🖼️ รูปภาพ: ${textOrObj.imageUrl}` : '');
+      }
+    } else {
+      displayText = String(textOrObj || '');
+    }
+
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';
     backdrop.id = 'lineShareBackdrop';
@@ -2805,7 +2834,7 @@
           <button type="button" class="modal-close" onclick="document.getElementById('lineShareBackdrop').remove()">×</button>
         </div>
         <div class="line-tip-box">คุณสามารถแก้ไขข้อความด้านล่างก่อนกดคัดลอก แล้วนำไปวางส่งในกลุ่ม LINE ได้ทันที</div>
-        <textarea class="line-edit-textarea" id="lineShareTextarea">${escapeHtml(text)}</textarea>
+        <textarea class="line-edit-textarea" id="lineShareTextarea">${escapeHtml(displayText)}</textarea>
         <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" onclick="document.getElementById('lineShareBackdrop').remove()">ปิด</button>
           <button type="button" class="btn btn-line" onclick="copyLineShareText()">คัดลอกข้อความ</button>
