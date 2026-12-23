@@ -1115,7 +1115,6 @@
     <span>ประวัติ</span>
   </button>
 </nav>
-
 <script>
   const BRAND_CONFIG = { systemName: "SafeTrack", companyName: "บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์", logoUrl: "logo.png" };
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbywcLywRUL0FxpIzg9iandl1xoyysHRJ4h7wmJ-YAXwLmceaJLPLoCJXQ-dlCiEo83I/exec";
@@ -2627,15 +2626,15 @@
   <title>${escapeHtml(title)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    @page { size: A4; margin: 12mm; }
+    @page { size: A4; margin: 10mm; }
     * { box-sizing: border-box; }
     body {
       font-family: 'Sarabun', sans-serif;
       color: #1c2833;
       margin: 0;
       padding: 0;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.45;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -2648,7 +2647,7 @@
       align-items: center;
       border-bottom: 2.5px solid #142b45;
       padding-bottom: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .print-header-left h1 { margin: 0; font-size: 18px; color: #142b45; }
     .print-header-left p { margin: 2px 0 0; font-size: 12px; color: #64768a; }
@@ -2656,7 +2655,7 @@
       display: inline-block;
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       font-family: 'Prompt', sans-serif;
     }
@@ -2665,7 +2664,7 @@
     .print-badge.positive { background: #e8f1fd; color: #1d6fd8; border: 1px solid #b8d3f9; }
     .print-section-title {
       font-family: 'Prompt', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #142b45;
       background: #f1f5f9;
@@ -2686,78 +2685,54 @@
     .print-item.full { grid-column: 1 / -1; }
     .print-label { font-size: 11px; color: #64768a; font-weight: 600; }
     .print-value { font-size: 12.5px; color: #1c2833; word-break: break-word; }
-    .print-ba-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 8px;
-    }
+    .print-ba-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px; }
     .print-ba-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-      background: #f8fafc;
-      break-inside: avoid;
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
+      text-align: center; background: #f8fafc; break-inside: avoid;
     }
     .print-ba-box img {
-      max-width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      display: block;
-      margin: 6px auto 0;
+      max-width: 100%; max-height: 230px; object-fit: contain;
+      border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; display: block; margin: 6px auto 0;
     }
     .print-ba-label {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: 'Prompt', sans-serif;
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; font-family: 'Prompt', sans-serif;
     }
     .print-ba-label.before { background: #fdecec; color: #d64545; }
     .print-ba-label.after { background: #e7f6ef; color: #1b8a5a; }
     .print-empty-img { padding: 36px 10px; color: #94a3b8; font-size: 12px; }
     .print-footer {
-      margin-top: 16px;
-      padding-top: 8px;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #64768a;
+      margin-top: 14px; padding-top: 8px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 11px; color: #64768a;
     }
 
     /* Dashboard print styles */
     .dashboard-toolbar, .message, .btn, button { display: none !important; }
-    .dashboard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff; break-inside: avoid; }
-    .stat-label { font-size: 11.5px; color: #64768a; font-weight: 600; }
-    .stat-value { font-size: 24px; font-weight: 700; color: #142b45; margin: 4px 0 2px; }
-    .stat-note { font-size: 10.5px; color: #64768a; }
+    .dashboard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #fff; break-inside: avoid; }
+    .stat-label { font-size: 11px; color: #64768a; font-weight: 600; }
+    .stat-value { font-size: 22px; font-weight: 700; color: #142b45; margin: 3px 0 2px; }
+    .stat-note { font-size: 10px; color: #64768a; }
     .stat-icon-badge { display: none; }
-    .dashboard-chart-grid, .dashboard-table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+    .dashboard-chart-grid, .dashboard-table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
     .chart-wide { grid-column: 1 / -1; }
-    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff; break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
-    .card-title { margin: 0 0 2px; font-size: 13.5px; color: #142b45; }
-    .card-description { margin: 0 0 8px; font-size: 11px; color: #64768a; }
-    .donut-wrap { display: flex; align-items: center; gap: 12px; }
-    .donut-svg { width: 105px; height: 105px; flex: 0 0 105px; }
-    .chart-legend { flex: 1; font-size: 11px; }
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; background: #fff; break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
+    .card-title { margin: 0 0 2px; font-size: 13px; color: #142b45; }
+    .card-description { margin: 0 0 8px; font-size: 10.5px; color: #64768a; }
+    .donut-wrap { display: flex; align-items: center; gap: 10px; }
+    .donut-svg { width: 96px; height: 96px; flex: 0 0 96px; }
+    .chart-legend { flex: 1; font-size: 10.5px; }
     .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .bar-row { display: grid; grid-template-columns: 100px 1fr 30px; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 6px; }
+    .bar-row { display: grid; grid-template-columns: 95px 1fr 28px; align-items: center; gap: 8px; font-size: 10.5px; margin-bottom: 6px; }
     .bar-track { height: 9px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
     .bar-value { text-align: right; font-weight: 700; }
-    .trend-svg { width: 100%; height: 150px; display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    .trend-svg { width: 100%; height: 140px; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 6px; table-layout: auto; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; vertical-align: top; word-break: break-word; }
     th { background: #f1f5f9; color: #142b45; font-weight: 700; }
-    th.num, td.num { text-align: right; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
   </style>
 </head>
 <body>${bodyHtml}</body>
@@ -2766,19 +2741,14 @@
     win.document.write(html);
     win.document.close();
 
-    const triggerPrint = () => {
-      try { win.focus(); win.print(); } catch (e) {}
-    };
+    const triggerPrint = () => { try { win.focus(); win.print(); } catch (e) {} };
     const imgs = Array.from(win.document.images || []);
     if (!imgs.length) {
       setTimeout(triggerPrint, 450);
     } else {
       let loaded = 0;
       const done = () => { loaded++; if (loaded >= imgs.length) setTimeout(triggerPrint, 300); };
-      imgs.forEach(img => {
-        if (img.complete) done();
-        else { img.onload = done; img.onerror = done; }
-      });
+      imgs.forEach(img => { if (img.complete) done(); else { img.onload = done; img.onerror = done; } });
       setTimeout(triggerPrint, 3500);
     }
   }
@@ -2871,15 +2841,41 @@
     const completed = reports.filter(r => r.status === 'แจ้งผลการแก้ไขแล้ว').length;
     const positive = reports.filter(r => r.status === 'บันทึกการสังเกตการณ์แล้ว').length;
     document.getElementById('statusOverview').innerHTML = !reports.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="donut-wrap">${buildDonutSvg([pending, completed, positive], ['#e6a23c', '#239b75', '#2563eb'], reports.length, 'ทั้งหมด')}<div class="chart-legend"><div class="legend-item"><span class="legend-dot" style="background:#e6a23c"></span><span>รอแก้ไข</span><span class="legend-value">${pending}</span></div><div class="legend-item"><span class="legend-dot" style="background:#239b75"></span><span>แก้ไขแล้ว</span><span class="legend-value">${completed}</span></div><div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span><span>เชิงบวก</span><span class="legend-value">${positive}</span></div></div></div>`;
+
     const catGroups = groupByKey(reports, r => r.hazardCategory || 'ไม่ระบุ');
     document.getElementById('hazardCategoryChart').innerHTML = !catGroups.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="donut-wrap">${buildDonutSvg(catGroups.map(x => x.total), catGroups.map((_, i) => chartColors[i % chartColors.length]), reports.length, 'รายการ')}<div class="chart-legend">${catGroups.map((g, i) => `<div class="legend-item"><span class="legend-dot" style="background:${chartColors[i % chartColors.length]}"></span><span>${escapeHtml(g.label)}</span><span class="legend-value">${g.total}</span></div>`).join('')}</div></div>`;
-    const areaGroups = groupByKey(reports, r => [r.section, r.areaName].filter(Boolean).join(' / ') || 'ไม่ระบุ');
-    const maxArea = areaGroups[0] ? areaGroups[0].total : 1;
-    document.getElementById('areaReportsChart').innerHTML = !areaGroups.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaGroups.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:${chartColors[i % chartColors.length]}"></div></div><div class="bar-value">${g.total}</div></div>`).join('')}</div>`;
+
+    const areaStatsMap = new Map();
+    reports.forEach(r => {
+      const k = [r.section, r.areaName].filter(Boolean).join(' / ') || 'ไม่ระบุ';
+      if (!areaStatsMap.has(k)) areaStatsMap.set(k, { label: k, total: 0, pending: 0, completed: 0, positive: 0 });
+      const st = areaStatsMap.get(k);
+      st.total++;
+      if (r.status === 'บันทึกความเสี่ยงแล้ว') st.pending++;
+      else if (r.status === 'แจ้งผลการแก้ไขแล้ว') st.completed++;
+      else if (r.status === 'บันทึกการสังเกตการณ์แล้ว') st.positive++;
+    });
+    const areaStatsList = Array.from(areaStatsMap.values()).sort((a, b) => b.total - a.total);
+    const maxArea = areaStatsList[0] ? areaStatsList[0].total : 1;
+
+    document.getElementById('areaReportsChart').innerHTML = !areaStatsList.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaStatsList.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:${chartColors[i % chartColors.length]}"></div></div><div class="bar-value">${g.total}</div></div>`).join('')}</div>`;
     renderMonthlyTrend(allReportsForTrend || reports);
-    document.getElementById('areaSummaryTable').innerHTML = areaGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section) / โซน</th><th class="num">ทั้งหมด</th></tr></thead><tbody>${areaGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
-    document.getElementById('hazardSummaryTable').innerHTML = catGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>ประเภท</th><th class="num">จำนวน</th></tr></thead><tbody>${catGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
-    document.getElementById('dashboardLatestTable').innerHTML = reports.length ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>พื้นที่หลัก (Section) / โซน</th><th>ประเภท</th><th>สถานะ</th></tr></thead><tbody>${reports.slice(0, 10).map(r => `<tr><td>${escapeHtml(r.reportId)}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.hazardCategory)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
+
+    // ตารางสรุปรายพื้นที่หลัก (Section) / โซน 5 คอลัมน์
+    document.getElementById('areaSummaryTable').innerHTML = areaStatsList.length
+      ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section) / โซน</th><th class="num">รวม</th><th class="num">รอแก้ไข</th><th class="num">แก้ไขแล้ว</th><th class="num">เชิงบวก</th></tr></thead><tbody>${areaStatsList.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td><td class="num" style="color:var(--warning);">${g.pending}</td><td class="num" style="color:var(--success);">${g.completed}</td><td class="num" style="color:var(--positive);">${g.positive}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">ไม่มีข้อมูล</div>';
+
+    // ตารางสรุปตามประเภทการรายงาน พร้อมสัดส่วน (%)
+    const totalCount = reports.length || 1;
+    document.getElementById('hazardSummaryTable').innerHTML = catGroups.length
+      ? `<table class="dashboard-data-table"><thead><tr><th>ประเภทการรายงาน</th><th class="num">จำนวน</th><th class="num">สัดส่วน</th></tr></thead><tbody>${catGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td><td class="num">${Math.round((g.total / totalCount) * 100)}%</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">ไม่มีข้อมูล</div>';
+
+    // ตารางรายการล่าสุด 10 รายการ
+    document.getElementById('dashboardLatestTable').innerHTML = reports.length
+      ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>วันที่</th><th>พื้นที่หลัก (Section) / โซน</th><th>ประเภท</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead><tbody>${reports.slice(0, 10).map(r => `<tr><td><strong>${escapeHtml(r.reportId)}</strong></td><td style="white-space:nowrap;">${escapeHtml(r.reportDateTime || '-')}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</td><td>${escapeHtml(r.hazardCategory || '-')}</td><td>${escapeHtml(r.unsafeCondition || '-')}</td><td><span class="report-status ${getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">ไม่มีข้อมูล</div>';
   }
 
   function renderMonthlyTrend(reports) {
