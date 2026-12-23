@@ -963,7 +963,6 @@
           </form>
         </div>
       </section>
-
       <!-- ==================== SECTION: REPORTS ==================== -->
       <section class="section" id="page-reports">
         <div class="card">
@@ -1116,1087 +1115,1987 @@
     <span>ประวัติ</span>
   </button>
 </nav>
+
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxIGYpeyT4gIpM_zzboQmls2O14N3NSaIeITnj2IBTkzOaRLk69BZOw0eR_Zx7vESqF/exec';
-  const BRAND_CONFIG = {
-    systemName: 'SafeTrack',
-    companyName: 'บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์',
-    subtitle: 'ระบบจัดการความปลอดภัยในการทำงาน',
-    logoUrl: ''
-  };
+  const BRAND_CONFIG = { systemName: "SafeTrack", companyName: "บมจ.อิตาเลียนไทย ดีเวล๊อปเมนต์", logoUrl: "logo.png" };
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbywcLywRUL0FxpIzg9iandl1xoyysHRJ4h7wmJ-YAXwLmceaJLPLoCJXQ-dlCiEo83I/exec";
+  const OFFLINE_DRAFT_STORAGE_KEY = "safetrack_offline_drafts_v1";
 
-  let allReports = [];
-  let allHistory = [];
-  let usersList = [];
-  let areasList = [];
-  let selectedReportForCorrection = null;
-  let currentDetailReport = null;
-  let beforeImagesData = [];
-  let afterImagesData = [];
-  let isAdminMode = false;
-  let offlineDrafts = [];
-
-  try { offlineDrafts = JSON.parse(localStorage.getItem('safetrack_offline_drafts') || '[]'); } catch (e) { offlineDrafts = []; }
-
-  const PAGE_META = {
-    dashboard: { title: 'ภาพรวมระบบ', subtitle: 'สรุปสถิติและสถานะการจัดการความเสี่ยง' },
-    'add-report': { title: 'แจ้งความเสี่ยง / สังเกตการณ์เชิงบวก', subtitle: 'บันทึกจุดเสี่ยง พร้อมแนบภาพถ่ายและชี้จุดบนรูป' },
-    reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา ตรวจสอบ Before/After แชร์เข้า LINE และส่งออก Excel' },
-    corrections: { title: 'บันทึกผลแก้ไข', subtitle: 'เลือกรายการที่รอแก้ไขและแนบหลักฐานหลังการแก้ไข' },
-    history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตาม Activity Log ทุกความเคลื่อนไหวในระบบ' },
-    admin: { title: 'แผงควบคุมผู้ดูแลระบบ', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน และพื้นที่หลัก (Section)' }
-  };
-
-  document.addEventListener('DOMContentLoaded', () => {
-    initBrandUI();
-    bindNavEvents();
-    bindFormEvents();
-    setDefaultDateTime('reportDateTime');
-    setDefaultDateTime('correctionDateTime');
-    updateOnlineStatus();
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-    renderOfflineDrafts();
-    loadFullSystemData(false);
-  });
-
-  function initBrandUI() {
-    const fallbackSvg = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#142b45" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4" stroke="#0e9f9a"/></svg>`;
-    const logoHtml = BRAND_CONFIG.logoUrl ? `<img src="${escapeHtml(BRAND_CONFIG.logoUrl)}" alt="logo">` : fallbackSvg;
-    ['desktopLogoContainer', 'mobileLogoContainer'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = logoHtml; });
-    ['desktopSystemName', 'mobileSystemName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = BRAND_CONFIG.systemName; });
-    ['desktopCompanyName', 'mobileCompanyName', 'topbarCompanyName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = BRAND_CONFIG.companyName; });
+  function callSafeTrackApi(action, payload = {}) {
+    return fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: action, payload: payload })
+    }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
 
-  function bindNavEvents() {
-    document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
-      btn.addEventListener('click', () => switchPage(btn.dataset.page));
-    });
-    const fab = document.getElementById('fabAddReport');
-    if (fab) fab.addEventListener('click', () => switchPage('add-report'));
+  let areaData = [], userData = [], allRiskReports = [], filteredRiskReports = [];
+  let currentReportForPrint = null, selectedCorrectionReport = null, allHistoryData = [], dashboardSummaryCache = {};
+  let adminSessionPasscode = "";
+  const MAX_MULTI_IMAGES = 6;
+  let compressedImages = { beforeImage: [], afterImage: [] };
 
-    document.getElementById('dashboardMonthFilter').addEventListener('change', renderDashboardAnalytics);
-    document.getElementById('dashboardCategoryFilter').addEventListener('change', renderDashboardAnalytics);
+  const pageInformation = {
+    dashboard: { title: 'ภาพรวมระบบ', subtitle: 'สรุปสถิติและสถานะการจัดการความเสี่ยง' },
+    'add-report': { title: 'แจ้งความเสี่ยง / สังเกตการณ์', subtitle: 'บันทึกจุดเสี่ยง วาดชี้จุดบนภาพ หรือบันทึกแบบร่าง Offline' },
+    reports: { title: 'รายการทั้งหมด', subtitle: 'ค้นหา กรองประเภท ดูรายละเอียด Before/After ส่งออก Excel และพิมพ์รายงาน' },
+    corrections: { title: 'บันทึกผลการแก้ไข', subtitle: 'ตรวจสอบและบันทึกผลการแก้ไขความเสี่ยง' },
+    history: { title: 'ประวัติการดำเนินงาน', subtitle: 'ติดตามประวัติการบันทึกและแก้ไขทั้งหมด' },
+    admin: { title: 'แผงควบคุมผู้ดูแลระบบ (Admin)', subtitle: 'จัดการข้อมูลรายงาน รายชื่อผู้รายงาน และพื้นที่หลัก (Section) / โซน' }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyBrandConfig();
+    openUserGuideModal(false);
+    setupNetworkStatusMonitor();
+    renderOfflineDraftUI();
+    setCurrentDateTime('reportDateTime');
+    setCurrentDateTime('correctionDateTime');
+    setupNavigation();
+    setupImageCompression('beforeImage', 'beforePreviewWrap', 'beforePreview', 'beforeImageHint');
+    setupImageCompression('afterImage', 'afterPreviewWrap', 'afterPreview', 'afterImageHint');
+    loadMasterData();
+    loadFullSystemData();
+
+    document.getElementById('dashboardMonthFilter').addEventListener('change', applyDashboardPeriodFilter);
+    document.getElementById('dashboardCategoryFilter').addEventListener('change', applyDashboardPeriodFilter);
     document.getElementById('refreshDashboardBtn').addEventListener('click', () => loadFullSystemData(true));
     document.getElementById('printDashboardBtn').addEventListener('click', printDashboard);
-
     document.getElementById('refreshReportsBtn').addEventListener('click', () => loadFullSystemData(true));
-    document.getElementById('reportSearch').addEventListener('input', renderAllReportsList);
-    document.getElementById('reportCategoryFilter').addEventListener('change', renderAllReportsList);
-    document.getElementById('reportStatusFilter').addEventListener('change', renderAllReportsList);
-    document.getElementById('reportAreaFilter').addEventListener('change', renderAllReportsList);
-    document.getElementById('closeReportDetailBtn').addEventListener('click', () => {
-      document.getElementById('allReportDetailCard').classList.add('form-hidden');
-      currentDetailReport = null;
-    });
-
     document.getElementById('refreshCorrectionBtn').addEventListener('click', () => loadFullSystemData(true));
-    document.getElementById('cancelCorrectionBtn').addEventListener('click', clearCorrectionSelection);
-    document.getElementById('clearCorrectionBtn').addEventListener('click', () => {
-      document.getElementById('correctionForm').reset();
-      afterImagesData = [];
-      renderMultiPreview('afterPreviewWrap', afterImagesData, 'after');
-      setDefaultDateTime('correctionDateTime');
-    });
+    document.getElementById('fabAddReport').addEventListener('click', () => switchPage('add-report'));
+    document.getElementById('closeReportDetailBtn').addEventListener('click', () => document.getElementById('allReportDetailCard').classList.add('form-hidden'));
+    document.getElementById('reportSearch').addEventListener('input', filterRiskReports);
+    document.getElementById('reportCategoryFilter').addEventListener('change', filterRiskReports);
+    document.getElementById('reportStatusFilter').addEventListener('change', filterRiskReports);
+    document.getElementById('reportAreaFilter').addEventListener('change', filterRiskReports);
+    document.getElementById('riskForm').addEventListener('submit', submitRiskReport);
+    document.getElementById('correctionForm').addEventListener('submit', submitCorrection);
+    document.getElementById('cancelCorrectionBtn').addEventListener('click', clearSelectedReport);
+    document.getElementById('clearCorrectionBtn').addEventListener('click', () => resetCorrectionForm(true));
+    document.getElementById('resetRiskBtn').addEventListener('click', () => setTimeout(() => {
+      setCurrentDateTime('reportDateTime');
+      clearImageField('beforeImage', 'beforePreviewWrap', 'beforePreview', 'beforeImageHint');
+      updateZoneOptions();
+      updateFormByHazardCategory();
+    }, 0));
+    document.getElementById('sectionSelect').addEventListener('change', updateZoneOptions);
+    document.getElementById('hazardCategory').addEventListener('change', updateFormByHazardCategory);
+    document.getElementById('refreshHistoryBtn').addEventListener('click', () => loadActivityHistory(true));
+    document.getElementById('historySearch').addEventListener('input', filterActivityHistory);
+    document.getElementById('historyTypeFilter').addEventListener('change', filterActivityHistory);
+  });
 
-    document.getElementById('refreshHistoryBtn').addEventListener('click', () => loadFullSystemData(true));
-    document.getElementById('historySearch').addEventListener('input', renderHistoryList);
-    document.getElementById('historyTypeFilter').addEventListener('change', renderHistoryList);
+  /* ==================== ADMIN SYSTEM (LOGIN / CRUD REPORTS, USERS, AREAS) ==================== */
+  function isAdminLoggedIn() {
+    return Boolean(adminSessionPasscode);
   }
 
-  function bindFormEvents() {
-    document.getElementById('hazardCategory').addEventListener('change', togglePositiveModeUI);
-    document.getElementById('beforeImage').addEventListener('change', e => handleImageSelect(e, 'before'));
-    document.getElementById('afterImage').addEventListener('change', e => handleImageSelect(e, 'after'));
-    document.getElementById('riskForm').addEventListener('submit', handleRiskFormSubmit);
-    document.getElementById('resetRiskBtn').addEventListener('click', () => {
-      setTimeout(() => {
-        beforeImagesData = [];
-        renderMultiPreview('beforePreviewWrap', beforeImagesData, 'before');
-        setDefaultDateTime('reportDateTime');
-        togglePositiveModeUI();
-      }, 10);
-    });
-    document.getElementById('correctionForm').addEventListener('submit', handleCorrectionFormSubmit);
-  }
+  function updateAdminHeaderButtons() {
+    const loggedIn = isAdminLoggedIn();
+    const mBtn = document.getElementById('mobileAdminBtn');
+    const mTxt = document.getElementById('mobileAdminBtnText');
+    const dBtn = document.getElementById('desktopAdminBtn');
+    const dTxt = document.getElementById('desktopAdminBtnText');
+    const sBtn = document.getElementById('sidebarAdminNavBtn');
+    const sTxt = document.getElementById('sidebarAdminNavText');
 
-  function switchPage(pageId) {
-    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-    const target = document.getElementById('page-' + pageId);
-    if (target) target.classList.add('active');
-
-    document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.page === pageId);
-    });
-
-    const meta = PAGE_META[pageId] || PAGE_META.dashboard;
-    document.getElementById('pageTitle').textContent = meta.title;
-    document.getElementById('pageSubtitle').textContent = meta.subtitle;
-
-    const fab = document.getElementById('fabAddReport');
-    if (fab) fab.classList.toggle('hidden', pageId === 'add-report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function updateOnlineStatus() {
-    const isOnline = navigator.onLine;
-    const pill = document.getElementById('desktopNetPill');
-    const banner = document.getElementById('offlineBanner');
-    if (pill) {
-      pill.className = 'net-status-pill ' + (isOnline ? 'online' : 'offline');
-      pill.textContent = isOnline ? '● ออนไลน์' : '● ออฟไลน์';
+    if (mBtn && mTxt) {
+      mBtn.classList.toggle('is-admin', loggedIn);
+      mTxt.textContent = loggedIn ? 'แผงแอดมิน' : 'แอดมิน';
     }
-    if (banner) banner.classList.toggle('show', !isOnline);
-  }
-
-  function setDefaultDateTime(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    el.value = now.toISOString().slice(0, 16);
-  }
-
-  function togglePositiveModeUI() {
-    const cat = document.getElementById('hazardCategory').value;
-    const isPos = cat.includes('Safe Act');
-    document.getElementById('positiveNoticeBox').style.display = isPos ? 'block' : 'none';
-    document.getElementById('potentialIncidentGroup').style.display = isPos ? 'none' : 'flex';
-    document.getElementById('potentialIncident').required = !isPos;
-    document.getElementById('unsafeConditionLabel').innerHTML = isPos
-      ? 'รายละเอียดการปฏิบัติงานที่ดีเยี่ยม (Safe Act / Good Practice)<span class="required">*</span>'
-      : 'รายละเอียดความเสี่ยงที่พบ (Unsafe Act / Unsafe Condition)<span class="required">*</span>';
-  }
-
-  async function apiCall(action, payload = {}) {
-    if (!navigator.onLine) throw new Error('ไม่มีการเชื่อมต่ออินเทอร์เน็ต');
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, ...payload })
-    });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.message || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
-    return data;
-  }
-
-  async function loadFullSystemData(showFeedback) {
-    try {
-      const data = await apiCall('getDashboardData');
-      allReports = Array.isArray(data.reports) ? data.reports : [];
-      allHistory = Array.isArray(data.history) ? data.history : [];
-      usersList = Array.isArray(data.users) ? data.users : [];
-      areasList = Array.isArray(data.areas) ? data.areas : [];
-      cacheMasterData();
-      populateMasterDropdowns();
-      populateMonthFilter();
-      updateBadges();
-      renderDashboardAnalytics();
-      renderAllReportsList();
-      renderCorrectionList();
-      renderHistoryList();
-      if (isAdminMode) renderAdminAll();
-      if (showFeedback) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
-    } catch (err) {
-      loadCachedMasterData();
-      if (showFeedback) showToast(err.message || 'ไม่สามารถโหลดข้อมูลได้', 'error');
+    if (dBtn && dTxt) {
+      dBtn.classList.toggle('is-admin', loggedIn);
+      dTxt.textContent = loggedIn ? 'แผงแอดมิน (Admin)' : 'แอดมิน (Admin)';
+    }
+    if (sBtn && sTxt) {
+      sTxt.textContent = loggedIn ? 'แผงแอดมิน (Admin)' : 'แอดมิน (Admin)';
     }
   }
 
-  function cacheMasterData() {
-    try {
-      localStorage.setItem('safetrack_cache_users', JSON.stringify(usersList));
-      localStorage.setItem('safetrack_cache_areas', JSON.stringify(areasList));
-    } catch (e) {}
-  }
-
-  function loadCachedMasterData() {
-    try {
-      if (!usersList.length) usersList = JSON.parse(localStorage.getItem('safetrack_cache_users') || '[]');
-      if (!areasList.length) areasList = JSON.parse(localStorage.getItem('safetrack_cache_areas') || '[]');
-      populateMasterDropdowns();
-    } catch (e) {}
-  }
-
-  function populateMasterDropdowns() {
-    const userDl = document.getElementById('userListDatalist');
-    if (userDl) userDl.innerHTML = usersList.map(u => `<option value="${escapeHtml(u.name || u)}">`).join('');
-
-    const sectionSet = new Set();
-    const zoneSet = new Set();
-    areasList.forEach(a => {
-      if (a.section) sectionSet.add(a.section);
-      if (a.zone) zoneSet.add(a.zone);
-    });
-    allReports.forEach(r => {
-      if (r.section) sectionSet.add(r.section);
-      if (r.areaName) zoneSet.add(r.areaName);
-    });
-
-    const sections = Array.from(sectionSet).sort();
-    const secSelect = document.getElementById('sectionSelect');
-    if (secSelect) {
-      const cur = secSelect.value;
-      secSelect.innerHTML = `<option value="">เลือกพื้นที่หลัก (Section)</option>` + sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      if (cur) secSelect.value = cur;
-    }
-
-    const filterArea = document.getElementById('reportAreaFilter');
-    if (filterArea) {
-      const cur = filterArea.value;
-      filterArea.innerHTML = `<option value="">ทุกพื้นที่หลัก (Section)</option>` + sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      if (cur) filterArea.value = cur;
-    }
-
-    const zoneDl = document.getElementById('zoneListDatalist');
-    if (zoneDl) zoneDl.innerHTML = Array.from(zoneSet).sort().map(z => `<option value="${escapeHtml(z)}">`).join('');
-
-    const adminSecDl = document.getElementById('adminSectionDatalist');
-    if (adminSecDl) adminSecDl.innerHTML = sections.map(s => `<option value="${escapeHtml(s)}">`).join('');
-  }
-
-  function populateMonthFilter() {
-    const sel = document.getElementById('dashboardMonthFilter');
-    const current = sel.value;
-    const months = new Set();
-    allReports.forEach(r => {
-      const ym = extractYearMonth(r.reportDateTime);
-      if (ym) months.add(ym);
-    });
-    const sorted = Array.from(months).sort().reverse();
-    sel.innerHTML = `<option value="ALL">📊 ภาพรวมทั้งหมด</option>` +
-      sorted.map(ym => `<option value="${ym}">📅 ${formatMonthLabel(ym)}</option>`).join('');
-    if (current && Array.from(sel.options).some(o => o.value === current)) sel.value = current;
-  }
-
-  function updateBadges() {
-    const pendingCount = allReports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว').length;
-    ['pendingNavBadge', 'mobilePendingBadge'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = pendingCount;
-      el.classList.toggle('show', pendingCount > 0);
-    });
-    const dCount = offlineDrafts.length;
-    ['draftNavBadge', 'mobileDraftBadge'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = dCount;
-      el.classList.toggle('show', dCount > 0);
-    });
-  }
-
-  // ==================== DASHBOARD ANALYTICS (5 คอลัมน์ + สัดส่วน %) ====================
-  function renderDashboardAnalytics() {
-    const monthFilter = document.getElementById('dashboardMonthFilter').value;
-    const catFilter = document.getElementById('dashboardCategoryFilter').value;
-
-    const filterByCat = r => {
-      const cat = String(r.hazardCategory || '');
-      if (catFilter === 'ALL') return true;
-      if (catFilter === 'RISK_ONLY') return !cat.includes('Safe Act');
-      return cat.includes(catFilter);
-    };
-
-    const reports = allReports.filter(r => {
-      const ym = extractYearMonth(r.reportDateTime);
-      const matchMonth = monthFilter === 'ALL' || ym === monthFilter;
-      return matchMonth && filterByCat(r);
-    });
-
-    const total = reports.length;
-    const pending = reports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว').length;
-    const completed = reports.filter(r => r.status === 'แจ้งผลการแก้ไขแล้ว').length;
-    const positive = reports.filter(r => r.status === 'บันทึกการสังเกตการณ์แล้ว').length;
-
-    document.getElementById('totalReports').textContent = total;
-    document.getElementById('pendingReports').textContent = pending;
-    document.getElementById('completedReports').textContent = completed;
-    document.getElementById('positiveReports').textContent = positive;
-    document.getElementById('totalReportsNote').textContent = monthFilter === 'ALL' ? 'จำนวนรายงานสะสมทั้งหมด' : `เฉพาะเดือน ${formatMonthLabel(monthFilter)}`;
-
-    renderDonutChart('statusOverview', [
-      { label: 'รอแก้ไข', value: pending, color: '#d98200' },
-      { label: 'แก้ไขแล้ว', value: completed, color: '#1b8a5a' },
-      { label: 'เชิงบวก (Safe Act)', value: positive, color: '#1d6fd8' }
-    ]);
-
-    const catCounts = { 'Unsafe Act': 0, 'Unsafe Condition': 0, 'Safe Act / Good Practice': 0 };
-    reports.forEach(r => {
-      const c = String(r.hazardCategory || '');
-      if (c.includes('Unsafe Act')) catCounts['Unsafe Act']++;
-      else if (c.includes('Unsafe Condition')) catCounts['Unsafe Condition']++;
-      else catCounts['Safe Act / Good Practice']++;
-    });
-    const catGroups = [
-      { label: 'Unsafe Act', total: catCounts['Unsafe Act'], color: '#d98200' },
-      { label: 'Unsafe Condition', total: catCounts['Unsafe Condition'], color: '#d64545' },
-      { label: 'Safe Act / Good Practice', total: catCounts['Safe Act / Good Practice'], color: '#1d6fd8' }
-    ];
-    renderDonutChart('hazardCategoryChart', catGroups.map(g => ({ label: g.label, value: g.total, color: g.color })));
-
-    // ตารางสรุปรายพื้นที่หลัก (Section) / โซน แบบครบ 5 คอลัมน์พร้อมสีสถานะ
-    const areaStatsMap = new Map();
-    reports.forEach(r => {
-      const k = [r.section, r.areaName].filter(Boolean).join(' / ') || 'ไม่ระบุ';
-      if (!areaStatsMap.has(k)) areaStatsMap.set(k, { label: k, total: 0, pending: 0, completed: 0, positive: 0 });
-      const st = areaStatsMap.get(k);
-      st.total++;
-      if (r.status === 'บันทึกความเสี่ยงแล้ว') st.pending++;
-      else if (r.status === 'แจ้งผลการแก้ไขแล้ว') st.completed++;
-      else if (r.status === 'บันทึกการสังเกตการณ์แล้ว') st.positive++;
-    });
-    const areaStatsList = Array.from(areaStatsMap.values()).sort((a, b) => b.total - a.total);
-    renderBarChart('areaReportsChart', areaStatsList.slice(0, 6).map(a => ({ label: a.label, value: a.total, color: '#0e9f9a' })));
-
-    document.getElementById('areaSummaryTable').innerHTML = areaStatsList.length
-      ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section) / โซน</th><th class="num">รวม</th><th class="num">รอแก้ไข</th><th class="num">แก้ไขแล้ว</th><th class="num">เชิงบวก</th></tr></thead><tbody>${areaStatsList.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td><td class="num" style="color:var(--warning);">${g.pending}</td><td class="num" style="color:var(--success);">${g.completed}</td><td class="num" style="color:var(--positive);">${g.positive}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="empty-state">ไม่มีข้อมูล</div>';
-
-    // ตารางสรุปตามประเภทการรายงาน แบบมีคอลัมน์สัดส่วน (%)
-    const totalCount = reports.length || 1;
-    document.getElementById('hazardSummaryTable').innerHTML = catGroups.length
-      ? `<table class="dashboard-data-table"><thead><tr><th>ประเภทการรายงาน</th><th class="num">จำนวน</th><th class="num">สัดส่วน</th></tr></thead><tbody>${catGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td><td class="num">${Math.round((g.total / totalCount) * 100)}%</td></tr>`).join('')}</tbody></table>`
-      : '<div class="empty-state">ไม่มีข้อมูล</div>';
-
-    renderMonthlyTrendChart(allReports.filter(filterByCat));
-
-    const latest = reports.slice(0, 10);
-    document.getElementById('dashboardLatestTitle').textContent = `รายการล่าสุด ${latest.length} รายการ`;
-    document.getElementById('dashboardLatestTable').innerHTML = latest.length
-      ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>วันที่</th><th>พื้นที่ / โซน</th><th>ประเภท</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead><tbody>${latest.map(r => `<tr><td><strong>${escapeHtml(r.reportId || '-')}</strong></td><td style="white-space:nowrap;">${escapeHtml(formatDateTimeShort(r.reportDateTime))}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</td><td>${escapeHtml(shortCategory(r.hazardCategory))}</td><td>${escapeHtml(r.unsafeCondition || '-')}</td><td><span class="report-status ${statusClass(r.status)}">${escapeHtml(r.status || '-')}</span></td></tr>`).join('')}</tbody></table>`
-      : '<div class="empty-state">ไม่มีข้อมูล</div>';
-  }
-
-  function renderDonutChart(elId, items) {
-    const el = document.getElementById(elId);
-    const total = items.reduce((s, i) => s + i.value, 0);
-    if (!total) { el.innerHTML = '<div class="empty-state" style="padding:24px;">ยังไม่มีข้อมูล</div>'; return; }
-    const radius = 52;
-    const circ = 2 * Math.PI * radius;
-    let offset = 0;
-    const circles = items.map(i => {
-      const len = (i.value / total) * circ;
-      const seg = `<circle cx="74" cy="74" r="${radius}" fill="none" stroke="${i.color}" stroke-width="22" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 74 74)"/>`;
-      offset += len;
-      return seg;
-    }).join('');
-    el.innerHTML = `<div class="donut-wrap">
-      <svg class="donut-svg" viewBox="0 0 148 148">${circles}<text x="74" y="70" text-anchor="middle" font-size="24" font-weight="700" fill="#142b45">${total}</text><text x="74" y="88" text-anchor="middle" font-size="11" fill="#64768a">รายการ</text></svg>
-      <div class="chart-legend">${items.map(i => `<div class="legend-item"><span style="display:flex;align-items:center;gap:8px;"><span class="legend-dot" style="background:${i.color}"></span>${escapeHtml(i.label)}</span><span class="legend-value">${i.value} (${Math.round((i.value / total) * 100)}%)</span></div>`).join('')}</div>
-    </div>`;
-  }
-
-  function renderBarChart(elId, items) {
-    const el = document.getElementById(elId);
-    if (!items.length) { el.innerHTML = '<div class="empty-state" style="padding:24px;">ยังไม่มีข้อมูล</div>'; return; }
-    const max = Math.max(...items.map(i => i.value), 1);
-    el.innerHTML = `<div class="bar-list">${items.map(i => `<div class="bar-row"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(i.label)}">${escapeHtml(i.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(i.value / max) * 100}%;background:${i.color};"></div></div><div class="bar-value">${i.value}</div></div>`).join('')}</div>`;
-  }
-
-  function renderMonthlyTrendChart(reports) {
-    const el = document.getElementById('monthlyTrendChart');
-    const now = new Date();
-    const months = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-    }
-    const counts = months.map(ym => reports.filter(r => extractYearMonth(r.reportDateTime) === ym).length);
-    const max = Math.max(...counts, 4);
-    const w = 460, h = 190, padL = 32, padR = 16, padT = 20, padB = 34;
-    const stepX = (w - padL - padR) / Math.max(months.length - 1, 1);
-    const pts = counts.map((c, idx) => `${padL + idx * stepX},${h - padB - (c / max) * (h - padT - padB)}`);
-    el.innerHTML = `<svg class="trend-svg" viewBox="0 0 ${w} ${h}">
-      <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1"/>
-      <polyline fill="none" stroke="#0e9f9a" stroke-width="3" points="${pts.join(' ')}"/>
-      ${counts.map((c, idx) => {
-        const [x, y] = pts[idx].split(',');
-        return `<circle cx="${x}" cy="${y}" r="4.5" fill="#142b45"/><text x="${x}" y="${Number(y) - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#142b45">${c}</text><text x="${x}" y="${h - 12}" text-anchor="middle" font-size="10.5" fill="#64768a">${months[idx].slice(5)}/${months[idx].slice(2, 4)}</text>`;
-      }).join('')}
-    </svg>`;
-  }
-
-  // ==================== PRINT DASHBOARD (A4 การ์ด 2 คอลัมน์ ไม่ตัดขอบขวา) ====================
-  function printDashboard() {
-    const dashEl = document.getElementById('page-dashboard');
-    if (!dashEl) return;
-    const win = window.open('', '_blank');
-    if (!win) return showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์รายงาน', 'error');
-
-    const monthText = document.getElementById('dashboardMonthFilter').selectedOptions[0]?.text || 'ภาพรวมทั้งหมด';
-    const catText = document.getElementById('dashboardCategoryFilter').selectedOptions[0]?.text || 'ทุกประเภท';
-    const nowText = new Date().toLocaleString('th-TH');
-
-    win.document.write(`<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <title>SafeTrack Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Sarabun', sans-serif; margin: 0; padding: 14px; color: #1c2833; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    h1, h2, h3, .stat-value, .legend-value, .bar-value { font-family: 'Prompt', 'Sarabun', sans-serif; }
-    .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #142b45; padding-bottom: 10px; margin-bottom: 14px; }
-    .print-header h1 { margin: 0; font-size: 20px; color: #142b45; }
-    .print-meta { font-size: 12px; color: #64768a; text-align: right; line-height: 1.45; }
-    .dashboard-toolbar, .message { display: none !important; }
-    .dashboard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden; break-inside: avoid; }
-    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
-    .stat-card.total::before { background: #142b45; }
-    .stat-card.pending::before { background: #d98200; }
-    .stat-card.completed::before { background: #1b8a5a; }
-    .stat-card.positive::before { background: #1d6fd8; }
-    .stat-top { display: flex; justify-content: space-between; align-items: center; }
-    .stat-icon-badge { display: none; }
-    .stat-label { font-size: 12px; font-weight: 600; color: #64768a; }
-    .stat-value { font-size: 24px; font-weight: 700; margin: 4px 0 2px; color: #142b45; }
-    .stat-card.pending .stat-value { color: #d98200; }
-    .stat-card.completed .stat-value { color: #1b8a5a; }
-    .stat-card.positive .stat-value { color: #1d6fd8; }
-    .stat-note { font-size: 10.5px; color: #64768a; }
-    .dashboard-chart-grid, .dashboard-table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
-    .chart-wide { grid-column: 1 / -1; }
-    .card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff; break-inside: avoid; page-break-inside: avoid; }
-    .card-title { margin: 0; font-size: 14.5px; font-weight: 700; color: #142b45; }
-    .card-description { margin: 3px 0 10px; font-size: 11px; color: #64768a; }
-    .donut-wrap { display: flex; align-items: center; gap: 14px; }
-    .donut-svg { width: 105px; height: 105px; flex: 0 0 105px; }
-    .chart-legend { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .bar-list { display: flex; flex-direction: column; gap: 8px; }
-    .bar-row { display: grid; grid-template-columns: 100px 1fr 28px; align-items: center; gap: 8px; font-size: 11.5px; }
-    .bar-track { height: 10px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-    .bar-value { text-align: right; font-weight: 700; }
-    .trend-svg { width: 100%; height: 145px; display: block; }
-    table.dashboard-data-table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: auto; }
-    table.dashboard-data-table th { background: #f1f5f9; color: #142b45; font-weight: 700; text-align: left; padding: 6px 6px; border-bottom: 1.5px solid #cbd5e1; white-space: nowrap; }
-    table.dashboard-data-table td { padding: 6px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; word-break: break-word; }
-    table.dashboard-data-table th.num, table.dashboard-data-table td.num { text-align: right; font-weight: 600; white-space: nowrap; }
-    @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { padding: 0; }
-    }
-  </style>
-</head>
-<body>
-  <div class="print-header">
-    <div>
-      <h1>สรุปภาพรวมความปลอดภัย (Dashboard)</h1>
-      <div style="font-size:12px; color:#64768a; margin-top:2px;">${escapeHtml(BRAND_CONFIG.systemName)} | ${escapeHtml(BRAND_CONFIG.companyName)}</div>
-    </div>
-    <div class="print-meta">
-      <div>ช่วงเวลา: ${escapeHtml(monthText.replace(/^[^\s]+\s/, ''))}</div>
-      <div>ประเภท: ${escapeHtml(catText.replace(/^[^\s]+\s/, ''))}</div>
-      <div>วันที่พิมพ์: ${escapeHtml(nowText)}</div>
-    </div>
-  </div>
-  ${dashEl.innerHTML}
-</body>
-</html>`);
-    win.document.close();
-    setTimeout(() => { win.focus(); win.print(); }, 500);
-  }
-
-  // ==================== REPORTS LIST & DETAIL ====================
-  function getFilteredReports() {
-    const q = (document.getElementById('reportSearch').value || '').trim().toLowerCase();
-    const cat = document.getElementById('reportCategoryFilter').value;
-    const status = document.getElementById('reportStatusFilter').value;
-    const sec = document.getElementById('reportAreaFilter').value;
-    return allReports.filter(r => {
-      if (cat && !String(r.hazardCategory || '').includes(cat)) return false;
-      if (status && r.status !== status) return false;
-      if (sec && r.section !== sec) return false;
-      if (q) {
-        const hay = [r.reportId, r.reporter, r.section, r.areaName, r.locationDetail, r.unsafeCondition, r.hazardCategory].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function renderAllReportsList() {
-    const list = getFilteredReports();
-    document.getElementById('reportResultCount').textContent = `พบ ${list.length} รายการ`;
-    const container = document.getElementById('allReportsList');
-    if (!list.length) {
-      container.innerHTML = '<div class="empty-state">ไม่พบรายการที่ตรงกับเงื่อนไข</div>';
+  function handleAdminButtonClick() {
+    if (isAdminLoggedIn()) {
+      switchPage('admin');
+      renderAdminAllPanels();
       return;
     }
-    container.innerHTML = list.map(r => {
-      const thumb = firstImageUrl(r.beforeImageUrl);
-      return `<div class="report-card">
-        <div class="report-card-main">
-          ${thumb ? `<img class="report-thumb" src="${escapeHtml(thumb)}" alt="ภาพ" onclick="showAllReportDetail('${escapeHtml(r.reportId)}')">` : ''}
-          <div class="report-card-body">
-            <div class="report-id">${escapeHtml(r.reportId || '-')}</div>
-            <div class="report-location">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || 'ไม่ระบุพื้นที่')}</div>
-            <span class="tag ${catTagClass(r.hazardCategory)}">${escapeHtml(shortCategory(r.hazardCategory))}</span>
-            <div class="report-meta">
-              <span>📅 ${escapeHtml(formatDateTimeShort(r.reportDateTime))}</span>
-              <span>👷 ${escapeHtml(r.reporter || '-')}</span>
-            </div>
-            <div class="report-description">${escapeHtml(r.unsafeCondition || '-')}</div>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
-          <span class="report-status ${statusClass(r.status)}">${escapeHtml(r.status || '-')}</span>
-          <button type="button" class="btn btn-secondary btn-small" onclick="showAllReportDetail('${escapeHtml(r.reportId)}')">ดูรายละเอียด</button>
-        </div>
-      </div>`;
-    }).join('');
+    openAdminLoginModal();
   }
 
-  function showAllReportDetail(reportId) {
-    const r = allReports.find(x => x.reportId === reportId);
-    if (!r) return;
-    currentDetailReport = r;
-    const beforeUrls = splitUrls(r.beforeImageUrl);
-    const afterUrls = splitUrls(r.afterImageUrl);
-    document.getElementById('allReportDetail').innerHTML = `
-      <div class="detail-grid">
-        <div class="detail-item"><span class="detail-label">รหัสรายงาน</span><span class="detail-value">${escapeHtml(r.reportId)}</span></div>
-        <div class="detail-item"><span class="detail-label">สถานะ</span><span class="detail-value"><span class="report-status ${statusClass(r.status)}">${escapeHtml(r.status)}</span></span></div>
-        <div class="detail-item"><span class="detail-label">วันเวลาที่พบ</span><span class="detail-value">${escapeHtml(formatDateTimeShort(r.reportDateTime))}</span></div>
-        <div class="detail-item"><span class="detail-label">ผู้รายงาน</span><span class="detail-value">${escapeHtml(r.reporter || '-')}</span></div>
-        <div class="detail-item"><span class="detail-label">พื้นที่หลัก / โซน</span><span class="detail-value">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</span></div>
-        <div class="detail-item"><span class="detail-label">จุดที่พบ</span><span class="detail-value">${escapeHtml(r.locationDetail || '-')}</span></div>
-        <div class="detail-item"><span class="detail-label">ประเภทการรายงาน</span><span class="detail-value">${escapeHtml(r.hazardCategory || '-')}</span></div>
-        <div class="detail-item"><span class="detail-label">ผู้ควบคุมงาน / ผู้รับผิดชอบ</span><span class="detail-value">${escapeHtml(r.supervisor || '-')}</span></div>
-        <div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">รายละเอียดที่พบ</span><span class="detail-value">${escapeHtml(r.unsafeCondition || '-')}</span></div>
-        <div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">เหตุการณ์ที่อาจเกิดขึ้น</span><span class="detail-value">${escapeHtml(r.potentialIncident || '-')}</span></div>
-        <div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">แนวทางป้องกันระยะยาว</span><span class="detail-value">${escapeHtml(r.longTermControl || '-')}</span></div>
-      </div>
-      ${r.correctionDetail ? `<div class="detail-section-title">ผลการแก้ไข</div>
-        <div class="detail-grid">
-          <div class="detail-item"><span class="detail-label">วันเวลาที่แก้ไข</span><span class="detail-value">${escapeHtml(formatDateTimeShort(r.correctionDateTime))}</span></div>
-          <div class="detail-item"><span class="detail-label">ผู้ปฏิบัติงานแก้ไข</span><span class="detail-value">${escapeHtml(r.correctedBy || '-')}</span></div>
-          <div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">รายละเอียดผลการแก้ไข</span><span class="detail-value">${escapeHtml(r.correctionDetail)}</span></div>
-        </div>` : ''}
-      <div class="detail-section-title">ภาพถ่ายประกอบ (Before / After)</div>
-      <div class="ba-image-grid">
-        <div class="ba-image-card"><span class="ba-badge before">ก่อนแก้ไข (Before)</span>${beforeUrls.length ? beforeUrls.map(u => `<img class="report-detail-image" style="margin-bottom:8px;" src="${escapeHtml(u)}" alt="before">`).join('') : '<div class="empty-state" style="padding:18px;">ไม่มีภาพ</div>'}</div>
-        <div class="ba-image-card"><span class="ba-badge after">หลังแก้ไข (After)</span>${afterUrls.length ? afterUrls.map(u => `<img class="report-detail-image" style="margin-bottom:8px;" src="${escapeHtml(u)}" alt="after">`).join('') : '<div class="empty-state" style="padding:18px;">ไม่มีภาพ</div>'}</div>
+  function openAdminLoginModal() {
+    const old = document.getElementById('adminLoginBackdrop');
+    if (old) old.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'adminLoginBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(420px, 100%); text-align:center; padding:28px 22px;">
+        <div style="width:56px; height:56px; border-radius:999px; background:#e6f7f6; color:#0e9f9a; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 style="font-family:var(--font-display); font-size:19px; font-weight:700; color:var(--navy); margin:0 0 6px;">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:18px;">กรุณาระบุรหัสผ่านยืนยันตัวตนเพื่อจัดการข้อมูล</div>
+        <form id="adminLoginForm">
+          <input type="password" id="adminPasscodeInput" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:6px; font-weight:700; border:2px solid var(--teal); margin-bottom:16px;" required autofocus>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('adminLoginBackdrop').remove()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="confirmAdminPassBtn">ยืนยันรหัสผ่าน</button>
+          </div>
+        </form>
       </div>
     `;
-    const card = document.getElementById('allReportDetailCard');
-    card.classList.remove('form-hidden');
-    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.body.appendChild(backdrop);
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('adminPasscodeInput').value.trim();
+      const btn = document.getElementById('confirmAdminPassBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      if (inputVal === '2599') {
+        adminSessionPasscode = '2599';
+        updateAdminHeaderButtons();
+        document.getElementById('adminLoginBackdrop').remove();
+        showToast('เข้าสู่ระบบผู้ดูแลระบบสำเร็จ');
+        switchPage('admin');
+        renderAdminAllPanels();
+        return;
+      }
+
+      try {
+        const res = await callSafeTrackApi('verifyAdmin', { passcode: inputVal });
+        if (res && res.success) {
+          adminSessionPasscode = inputVal;
+          updateAdminHeaderButtons();
+          document.getElementById('adminLoginBackdrop').remove();
+          showToast('เข้าสู่ระบบผู้ดูแลระบบสำเร็จ');
+          switchPage('admin');
+          renderAdminAllPanels();
+        } else {
+          showToast((res && res.message) || 'รหัสผ่านไม่ถูกต้อง', 'error');
+          btn.disabled = false;
+          btn.textContent = 'ยืนยันรหัสผ่าน';
+        }
+      } catch (err) {
+        showToast('รหัสผ่านไม่ถูกต้อง', 'error');
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันรหัสผ่าน';
+      }
+    });
   }
 
-  function renderCorrectionList() {
-    const pending = allReports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว');
-    document.getElementById('pendingCount').textContent = `มี ${pending.length} รายการที่รอบันทึกผลแก้ไข`;
-    const container = document.getElementById('correctionReportList');
-    if (!pending.length) {
-      container.innerHTML = '<div class="empty-state">🎉 ไม่มีรายการความเสี่ยงค้างรอแก้ไข</div>';
+  function logoutAdminMode() {
+    adminSessionPasscode = '';
+    updateAdminHeaderButtons();
+    showToast('ออกจากแผงควบคุมผู้ดูแลระบบแล้ว');
+    switchPage('dashboard');
+  }
+
+  function switchAdminTab(tabName, btnEl) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+    const pane = document.getElementById('adminPane-' + tabName);
+    if (pane) pane.classList.add('active');
+  }
+
+  function renderAdminAllPanels() {
+    renderAdminReportsTable();
+    renderAdminUsersPanel();
+    renderAdminAreasPanel();
+  }
+
+  function renderAdminReportsTable() {
+    const wrap = document.getElementById('adminReportsTableWrap');
+    if (!wrap) return;
+    const kw = (document.getElementById('adminReportSearch')?.value || '').trim().toLowerCase();
+    const list = allRiskReports.filter(r => {
+      if (!kw) return true;
+      return [r.reportId, r.section, r.areaName, r.locationDetail, r.reporter, r.hazardCategory, r.unsafeCondition, r.status]
+        .join(' ').toLowerCase().includes(kw);
+    });
+
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-state">ไม่พบข้อมูลรายงานในระบบ</div>';
       return;
     }
-    container.innerHTML = pending.map(r => `<div class="report-card">
-      <div class="report-card-main">
-        <div class="report-card-body">
-          <div class="report-id">${escapeHtml(r.reportId)}</div>
-          <div class="report-location">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</div>
-          <div class="report-description">${escapeHtml(r.unsafeCondition || '-')}</div>
+
+    wrap.innerHTML = `
+      <table class="dashboard-data-table">
+        <thead>
+          <tr>
+            <th>รหัส / วันที่</th>
+            <th>พื้นที่หลัก (Section) / โซน</th>
+            <th>รายละเอียด &amp; ผู้รายงาน</th>
+            <th>สถานะ</th>
+            <th style="text-align:right;">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(r => `
+            <tr>
+              <td style="white-space:nowrap;">
+                <div style="font-weight:700; color:var(--teal-dark); font-family:var(--font-display);">${escapeHtml(r.reportId)}</div>
+                <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(r.reportDateTime)}</div>
+              </td>
+              <td>
+                <div style="font-weight:600; color:var(--navy);">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</div>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(r.locationDetail || '')}</div>
+              </td>
+              <td>
+                <div style="font-size:12.5px; max-width:260px;">${escapeHtml(r.unsafeCondition || '-')}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">ผู้รายงาน: ${escapeHtml(r.reporter || '-')}</div>
+              </td>
+              <td><span class="report-status ${getStatusBadgeClass(r.status)}" style="font-size:11px; padding:4px 9px;">${escapeHtml(r.status)}</span></td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn-edit-pill" onclick="openAdminEditReportModal('${escapeHtml(r.reportId)}')">✏️ แก้ไข</button>
+                <button type="button" class="btn-del-pill" onclick="confirmAdminDeleteReport('${escapeHtml(r.reportId)}')">🗑️ ลบ</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function openAdminEditReportModal(reportId) {
+    const report = allRiskReports.find(r => r.reportId === reportId);
+    if (!report) return;
+    const old = document.getElementById('adminEditReportBackdrop');
+    if (old) old.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'adminEditReportBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(620px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">✏️ แก้ไขข้อมูลรายงาน (${escapeHtml(report.reportId)})</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('adminEditReportBackdrop').remove()">×</button>
         </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-small" onclick="selectReportForCorrection('${escapeHtml(r.reportId)}')">บันทึกผลแก้ไข</button>
-    </div>`).join('');
-  }
-
-  function selectReportForCorrection(reportId) {
-    const r = allReports.find(x => x.reportId === reportId);
-    if (!r) return;
-    selectedReportForCorrection = r;
-    document.getElementById('selectedReportDetail').innerHTML = `<div class="detail-grid">
-      <div class="detail-item"><span class="detail-label">รหัส</span><span class="detail-value">${escapeHtml(r.reportId)}</span></div>
-      <div class="detail-item"><span class="detail-label">พื้นที่</span><span class="detail-value">${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</span></div>
-      <div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">รายละเอียดความเสี่ยง</span><span class="detail-value">${escapeHtml(r.unsafeCondition || '-')}</span></div>
-    </div>`;
-    document.getElementById('selectedReportCard').classList.remove('form-hidden');
-    document.getElementById('correctionFormCard').classList.remove('form-hidden');
-    document.getElementById('correctionFormCard').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function clearCorrectionSelection() {
-    selectedReportForCorrection = null;
-    document.getElementById('selectedReportCard').classList.add('form-hidden');
-    document.getElementById('correctionFormCard').classList.add('form-hidden');
-  }
-
-  function renderHistoryList() {
-    const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
-    const type = document.getElementById('historyTypeFilter').value;
-    const filtered = allHistory.filter(h => {
-      if (type && h.type !== type) return false;
-      if (q && !JSON.stringify(h).toLowerCase().includes(q)) return false;
-      return true;
-    });
-    document.getElementById('historyTotal').textContent = allHistory.length;
-    document.getElementById('historyReportTotal').textContent = allHistory.filter(h => h.type === 'report').length;
-    document.getElementById('historyCorrectionTotal').textContent = allHistory.filter(h => h.type === 'correction').length;
-    document.getElementById('historyResultCount').textContent = `พบ ${filtered.length} กิจกรรม`;
-    document.getElementById('historyList').innerHTML = filtered.length
-      ? filtered.map(h => `<div class="history-item">
-          <div class="history-icon">${h.type === 'correction' ? '✓' : '!'}</div>
-          <div>
-            <div class="history-action">${escapeHtml(h.action || '-')}</div>
-            <div class="history-description">${escapeHtml(h.description || '-')}</div>
-            <div class="history-meta"><span>รหัส: ${escapeHtml(h.reportId || '-')}</span><span>โดย: ${escapeHtml(h.user || '-')}</span><span>${escapeHtml(formatDateTimeShort(h.timestamp))}</span></div>
+        <form id="adminEditReportForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>พื้นที่หลัก (Section)</label>
+              <input type="text" id="editRepSection" value="${escapeHtml(report.section || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>โซน (Zone)</label>
+              <input type="text" id="editRepArea" value="${escapeHtml(report.areaName || '')}" required>
+            </div>
+            <div class="form-group full">
+              <label>ตำแหน่งที่พบ</label>
+              <input type="text" id="editRepLocation" value="${escapeHtml(report.locationDetail || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>ประเภทการรายงาน</label>
+              <select id="editRepCategory">
+                <option value="Unsafe Act (การกระทำที่ไม่ปลอดภัย)" ${String(report.hazardCategory).includes('Unsafe Act') ? 'selected' : ''}>Unsafe Act (การกระทำที่ไม่ปลอดภัย)</option>
+                <option value="Unsafe Condition (สภาพการณ์ที่ไม่ปลอดภัย)" ${String(report.hazardCategory).includes('Unsafe Condition') ? 'selected' : ''}>Unsafe Condition (สภาพการณ์ที่ไม่ปลอดภัย)</option>
+                <option value="Safe Act / Good Practice (การปฏิบัติงานที่ปลอดภัยดีเยี่ยม)" ${String(report.hazardCategory).includes('Safe Act') ? 'selected' : ''}>Safe Act / Good Practice (เชิงบวก)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>สถานะรายงาน</label>
+              <select id="editRepStatus">
+                <option value="บันทึกความเสี่ยงแล้ว" ${report.status === 'บันทึกความเสี่ยงแล้ว' ? 'selected' : ''}>บันทึกความเสี่ยงแล้ว (รอแก้ไข)</option>
+                <option value="แจ้งผลการแก้ไขแล้ว" ${report.status === 'แจ้งผลการแก้ไขแล้ว' ? 'selected' : ''}>แจ้งผลการแก้ไขแล้ว</option>
+                <option value="บันทึกการสังเกตการณ์แล้ว" ${report.status === 'บันทึกการสังเกตการณ์แล้ว' ? 'selected' : ''}>บันทึกการสังเกตการณ์แล้ว (เชิงบวก)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ผู้รายงาน</label>
+              <input type="text" id="editRepReporter" value="${escapeHtml(report.reporter || '')}" required>
+            </div>
+            <div class="form-group">
+              <label>ผู้รับผิดชอบ</label>
+              <input type="text" id="editRepSupervisor" value="${escapeHtml(report.supervisor || '')}">
+            </div>
+            <div class="form-group full">
+              <label>รายละเอียด</label>
+              <textarea id="editRepCondition" required>${escapeHtml(report.unsafeCondition || '')}</textarea>
+            </div>
           </div>
-        </div>`).join('')
-      : '<div class="empty-state">ยังไม่มีประวัติกิจกรรม</div>';
-  }
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('adminEditReportBackdrop').remove()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="saveAdminEditReportBtn">💾 บันทึกการแก้ไข</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
 
-  // ==================== FORM SUBMISSIONS & IMAGES ====================
-  function handleImageSelect(event, kind) {
-    const files = Array.from(event.target.files || []).slice(0, 6);
-    const target = kind === 'before' ? beforeImagesData : afterImagesData;
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = e => {
-        if (target.length < 6) {
-          target.push({ name: file.name, dataUrl: e.target.result });
-          renderMultiPreview(kind === 'before' ? 'beforePreviewWrap' : 'afterPreviewWrap', target, kind);
+    document.getElementById('adminEditReportForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveAdminEditReportBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        const res = await callSafeTrackApi('adminUpdateReport', {
+          passcode: adminSessionPasscode,
+          reportId: report.reportId,
+          section: document.getElementById('editRepSection').value.trim(),
+          areaName: document.getElementById('editRepArea').value.trim(),
+          locationDetail: document.getElementById('editRepLocation').value.trim(),
+          hazardCategory: document.getElementById('editRepCategory').value,
+          status: document.getElementById('editRepStatus').value,
+          reporter: document.getElementById('editRepReporter').value.trim(),
+          supervisor: document.getElementById('editRepSupervisor').value.trim(),
+          unsafeCondition: document.getElementById('editRepCondition').value.trim()
+        });
+        if (res && res.success) {
+          showToast(res.message || 'อัปเดตข้อมูลสำเร็จ');
+          document.getElementById('adminEditReportBackdrop').remove();
+          loadFullSystemData(false);
+        } else {
+          showToast((res && res.message) || 'ไม่สามารถบันทึกการแก้ไขได้', 'error');
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกการแก้ไข';
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกการแก้ไข';
+      }
     });
   }
 
-  function renderMultiPreview(wrapId, arr, kind) {
-    const wrap = document.getElementById(wrapId);
-    if (!arr.length) { wrap.className = 'image-preview-wrap'; wrap.innerHTML = ''; return; }
-    wrap.className = 'image-preview-wrap multi-preview-grid';
-    wrap.innerHTML = arr.map((img, i) => `<div class="multi-preview-item">
-      <img src="${img.dataUrl}" alt="preview">
-      <div class="multi-item-actions">
-        <button type="button" class="multi-annotate-btn" onclick="showToast('เปิดโหมดแก้ไขภาพในหน้าหลัก')">✏️ ชี้จุด</button>
-        <button type="button" class="multi-remove-btn" onclick="removePreviewImage('${kind}', ${i})">ลบ</button>
-      </div>
-    </div>`).join('');
-  }
-
-  function removePreviewImage(kind, idx) {
-    const arr = kind === 'before' ? beforeImagesData : afterImagesData;
-    arr.splice(idx, 1);
-    renderMultiPreview(kind === 'before' ? 'beforePreviewWrap' : 'afterPreviewWrap', arr, kind);
-  }
-
-  async function handleRiskFormSubmit(e) {
-    e.preventDefault();
-    const btn = document.getElementById('saveRiskBtn');
-    btn.disabled = true;
+  async function confirmAdminDeleteReport(reportId) {
+    if (!confirm(`ยืนยันการลบรายงานรหัส "${reportId}" ออกจากฐานข้อมูลอย่างถาวรหรือไม่?`)) return;
+    showToast('กำลังลบรายงาน ' + reportId + '...');
     try {
-      const payload = {
-        reportDateTime: document.getElementById('reportDateTime').value,
-        reporter: document.getElementById('reporterSelect').value.trim(),
-        section: document.getElementById('sectionSelect').value.trim(),
-        areaName: document.getElementById('zoneInput').value.trim(),
-        locationDetail: document.getElementById('locationDetail').value.trim(),
-        hazardCategory: document.getElementById('hazardCategory').value,
-        supervisor: document.getElementById('supervisorSelect').value.trim(),
-        unsafeCondition: document.getElementById('unsafeCondition').value.trim(),
-        potentialIncident: document.getElementById('potentialIncident').value.trim(),
-        longTermControl: document.getElementById('longTermControl').value.trim(),
-        images: beforeImagesData.map(x => x.dataUrl)
-      };
-      await apiCall('addRiskReport', payload);
-      showToast('บันทึกรายงานสำเร็จ');
-      document.getElementById('riskForm').reset();
-      beforeImagesData = [];
-      renderMultiPreview('beforePreviewWrap', beforeImagesData, 'before');
-      setDefaultDateTime('reportDateTime');
-      togglePositiveModeUI();
-      await loadFullSystemData(false);
-    } catch (err) {
-      showToast(err.message || 'บันทึกไม่สำเร็จ สามารถกดบันทึกแบบร่าง Offline ได้', 'error');
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function handleCorrectionFormSubmit(e) {
-    e.preventDefault();
-    if (!selectedReportForCorrection) return;
-    const btn = document.getElementById('saveCorrectionBtn');
-    btn.disabled = true;
-    try {
-      await apiCall('saveCorrection', {
-        reportId: selectedReportForCorrection.reportId,
-        correctionDateTime: document.getElementById('correctionDateTime').value,
-        correctedBy: document.getElementById('correctedBy').value.trim(),
-        correctionDetail: document.getElementById('correctionDetail').value.trim(),
-        correctionRecordedBy: document.getElementById('correctionRecordedBy').value.trim(),
-        images: afterImagesData.map(x => x.dataUrl)
+      const res = await callSafeTrackApi('adminDeleteReport', {
+        passcode: adminSessionPasscode,
+        reportId: reportId
       });
-      showToast('บันทึกผลการแก้ไขเรียบร้อยแล้ว');
-      clearCorrectionSelection();
-      afterImagesData = [];
-      renderMultiPreview('afterPreviewWrap', afterImagesData, 'after');
-      await loadFullSystemData(false);
+      if (res && res.success) {
+        showToast(res.message || 'ลบรายงานเรียบร้อยแล้ว');
+        loadFullSystemData(false);
+      } else {
+        showToast((res && res.message) || 'ไม่สามารถลบรายงานได้', 'error');
+      }
     } catch (err) {
-      showToast(err.message || 'บันทึกผลการแก้ไขไม่สำเร็จ', 'error');
-    } finally {
-      btn.disabled = false;
+      showToast('เกิดข้อผิดพลาดในการลบข้อมูล', 'error');
     }
   }
 
-  // ==================== OFFLINE DRAFTS ====================
-  function saveCurrentFormToDraft() {
-    offlineDrafts.push({
-      id: 'DRAFT-' + Date.now(),
+  function renderAdminUsersPanel() {
+    const listEl = document.getElementById('adminUserChipList');
+    const countEl = document.getElementById('adminUserCount');
+    if (!listEl) return;
+    if (countEl) countEl.textContent = userData.length;
+    if (!userData.length) {
+      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายชื่อในชีต Users</div>';
+      return;
+    }
+    listEl.innerHTML = userData.map(u => `
+      <div class="admin-chip">
+        <span>👤 ${escapeHtml(u.fullName)} ${u.role ? `<small style="color:var(--muted); font-weight:400;">(${escapeHtml(u.role)})</small>` : ''}</span>
+        <button type="button" class="admin-chip-del" title="ลบรายชื่อนี้" onclick="submitAdminDeleteUser('${escapeHtml(u.fullName)}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  async function submitAdminAddUser() {
+    const nameInput = document.getElementById('adminNewUserName');
+    const roleInput = document.getElementById('adminNewUserRole');
+    const fullName = (nameInput?.value || '').trim();
+    const role = (roleInput?.value || '').trim();
+    if (!fullName) return showToast('กรุณากรอกชื่อ-นามสกุล', 'error');
+
+    const btn = document.getElementById('adminAddUserBtn');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await callSafeTrackApi('adminAddUser', {
+        passcode: adminSessionPasscode,
+        fullName: fullName,
+        role: role
+      });
+      if (res && res.success) {
+        showToast(res.message || 'เพิ่มรายชื่อสำเร็จ');
+        nameInput.value = '';
+        roleInput.value = '';
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'เพิ่มรายชื่อไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+    }
+    btn.disabled = false;
+    btn.textContent = '+ เพิ่มรายชื่อเข้าระบบ';
+  }
+
+  async function submitAdminDeleteUser(fullName) {
+    if (!confirm(`ต้องการลบรายชื่อ "${fullName}" ออกจากระบบหรือไม่?`)) return;
+    try {
+      const res = await callSafeTrackApi('adminDeleteUser', {
+        passcode: adminSessionPasscode,
+        fullName: fullName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'ลบรายชื่อแล้ว');
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'ลบรายชื่อไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการลบรายชื่อ', 'error');
+    }
+  }
+
+  function renderAdminAreasPanel() {
+    const listEl = document.getElementById('adminAreaChipList');
+    const countEl = document.getElementById('adminAreaCount');
+    const secDatalist = document.getElementById('adminSectionDatalist');
+    if (!listEl) return;
+    if (countEl) countEl.textContent = areaData.length;
+
+    if (secDatalist) {
+      const uniqueSecs = [...new Set(areaData.map(a => a.section).filter(Boolean))];
+      secDatalist.innerHTML = uniqueSecs.map(s => `<option value="${escapeHtml(s)}">`).join('');
+    }
+
+    if (!areaData.length) {
+      listEl.innerHTML = '<div style="font-size:13px; color:var(--muted);">ยังไม่มีรายการพื้นที่หลัก (Section) ในชีต Areas</div>';
+      return;
+    }
+    listEl.innerHTML = areaData.map(a => `
+      <div class="admin-chip">
+        <span>📍 <strong>${escapeHtml(a.section)}</strong> / ${escapeHtml(a.areaName)}</span>
+        <button type="button" class="admin-chip-del" title="ลบพื้นที่นี้" onclick="submitAdminDeleteArea('${escapeHtml(a.section)}', '${escapeHtml(a.areaName)}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  async function submitAdminAddArea() {
+    const secInput = document.getElementById('adminNewSection');
+    const zoneInput = document.getElementById('adminNewZone');
+    const section = (secInput?.value || '').trim();
+    const areaName = (zoneInput?.value || '').trim();
+    if (!section || !areaName) return showToast('กรุณากรอกทั้งพื้นที่หลัก (Section) และชื่อโซน (Zone)', 'error');
+
+    const btn = document.getElementById('adminAddAreaBtn');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await callSafeTrackApi('adminAddArea', {
+        passcode: adminSessionPasscode,
+        section: section,
+        areaName: areaName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'เพิ่มพื้นที่หลัก (Section) / โซนสำเร็จ');
+        zoneInput.value = '';
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'เพิ่มพื้นที่ไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+    }
+    btn.disabled = false;
+    btn.textContent = '+ เพิ่มพื้นที่หลัก (Section) / โซน เข้าระบบ';
+  }
+
+  async function submitAdminDeleteArea(section, areaName) {
+    if (!confirm(`ต้องการลบพื้นที่ "${section} / ${areaName}" ออกจากระบบหรือไม่?`)) return;
+    try {
+      const res = await callSafeTrackApi('adminDeleteArea', {
+        passcode: adminSessionPasscode,
+        section: section,
+        areaName: areaName
+      });
+      if (res && res.success) {
+        showToast(res.message || 'ลบพื้นที่แล้ว');
+        loadMasterData();
+      } else {
+        showToast((res && res.message) || 'ลบพื้นที่ไม่สำเร็จ', 'error');
+      }
+    } catch (err) {
+      showToast('เกิดข้อผิดพลาดในการลบพื้นที่', 'error');
+    }
+  }
+
+  /* ==================== NETWORK & OFFLINE DRAFT SYSTEM ==================== */
+  function setupNetworkStatusMonitor() {
+    const updateStatus = () => {
+      const isOnline = navigator.onLine;
+      const banner = document.getElementById('offlineBanner');
+      if (banner) banner.classList.toggle('show', !isOnline);
+      const desktopPill = document.getElementById('desktopNetPill');
+      if (desktopPill) {
+        desktopPill.className = 'net-status-pill ' + (isOnline ? 'online' : 'offline');
+        desktopPill.textContent = isOnline ? '● ออนไลน์' : '● ออฟไลน์';
+      }
+    };
+    window.addEventListener('online', () => {
+      updateStatus();
+      showToast('กลับมาเชื่อมต่ออินเทอร์เน็ตแล้ว!');
+      const drafts = getOfflineDrafts();
+      if (drafts.length > 0) showToast(`มีแบบร่างค้างส่ง ${drafts.length} รายการ กดส่งเข้าระบบได้ทันที`);
+    });
+    window.addEventListener('offline', () => {
+      updateStatus();
+      showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต สามารถบันทึกแบบร่าง Offline ได้', 'error');
+    });
+    updateStatus();
+  }
+
+  function getOfflineDrafts() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_DRAFT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function setOfflineDrafts(list) {
+    try {
+      localStorage.setItem(OFFLINE_DRAFT_STORAGE_KEY, JSON.stringify(list));
+      renderOfflineDraftUI();
+      return true;
+    } catch (e) {
+      showToast('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาลดจำนวนรูปภาพหรือลบแบบร่างเก่า', 'error');
+      return false;
+    }
+  }
+
+  function buildCurrentFormPayload() {
+    const attachedImages = (compressedImages.beforeImage || []).map(item => ({ ...item }));
+    const firstImage = attachedImages[0] || null;
+    const sectionVal = document.getElementById('sectionSelect').value;
+    const zoneVal = document.getElementById('zoneInput').value.trim();
+    return {
       reportDateTime: document.getElementById('reportDateTime').value,
       reporter: document.getElementById('reporterSelect').value.trim(),
-      section: document.getElementById('sectionSelect').value.trim(),
-      areaName: document.getElementById('zoneInput').value.trim(),
-      unsafeCondition: document.getElementById('unsafeCondition').value.trim()
+      section: sectionVal,
+      zone: zoneVal,
+      areaId: [sectionVal, zoneVal].filter(Boolean).join(' / '),
+      locationDetail: document.getElementById('locationDetail').value.trim(),
+      hazardCategory: document.getElementById('hazardCategory').value,
+      unsafeCondition: document.getElementById('unsafeCondition').value.trim(),
+      potentialIncident: document.getElementById('potentialIncident').value.trim(),
+      longTermControl: document.getElementById('longTermControl').value.trim(),
+      supervisor: document.getElementById('supervisorSelect').value.trim(),
+      beforeImage: firstImage,
+      beforeImages: attachedImages
+    };
+  }
+
+  function saveCurrentFormToDraft(silent = false) {
+    const payload = buildCurrentFormPayload();
+    if (!payload.section && !payload.zone && !payload.locationDetail && !payload.unsafeCondition) {
+      if (!silent) showToast('กรุณากรอกข้อมูลอย่างน้อย 1 ช่องก่อนบันทึกแบบร่าง', 'error');
+      return false;
+    }
+    const drafts = getOfflineDrafts();
+    drafts.unshift({
+      draftId: 'DFT-' + Date.now(),
+      savedAt: new Date().toLocaleString('th-TH'),
+      payload: payload
     });
-    localStorage.setItem('safetrack_offline_drafts', JSON.stringify(offlineDrafts));
-    renderOfflineDrafts();
-    updateBadges();
-    showToast('บันทึกแบบร่างลงเครื่องแล้ว');
+    if (!setOfflineDrafts(drafts)) return false;
+    document.getElementById('riskForm').reset();
+    clearImageField('beforeImage', 'beforePreviewWrap', 'beforePreview', 'beforeImageHint');
+    setCurrentDateTime('reportDateTime');
+    updateZoneOptions();
+    updateFormByHazardCategory();
+    if (!silent) showToast('💾 บันทึกแบบร่างลงในเครื่องเรียบร้อยแล้ว');
+    return true;
   }
 
-  function renderOfflineDrafts() {
+  function renderOfflineDraftUI() {
+    const drafts = getOfflineDrafts();
     const box = document.getElementById('offlineDraftBox');
-    const list = document.getElementById('offlineDraftList');
-    document.getElementById('draftBoxCount').textContent = offlineDrafts.length;
-    box.classList.toggle('show', offlineDrafts.length > 0);
-    list.innerHTML = offlineDrafts.map((d, i) => `<div class="draft-item">
-      <div class="draft-item-info"><strong>${escapeHtml(d.section || 'ไม่ระบุ')}</strong> - ${escapeHtml(d.unsafeCondition || '(ไม่มีรายละเอียด)')}</div>
-      <div class="draft-item-actions"><button type="button" class="btn btn-danger btn-small" onclick="deleteOfflineDraft(${i})">ลบ</button></div>
-    </div>`).join('');
+    const listEl = document.getElementById('offlineDraftList');
+    const countEl = document.getElementById('draftBoxCount');
+    const navBadge = document.getElementById('draftNavBadge');
+    const mDraftBadge = document.getElementById('mobileDraftBadge');
+
+    if (navBadge) {
+      navBadge.textContent = drafts.length;
+      navBadge.classList.toggle('show', drafts.length > 0);
+    }
+    if (mDraftBadge) {
+      mDraftBadge.textContent = drafts.length;
+      mDraftBadge.classList.toggle('show', drafts.length > 0);
+    }
+    if (!box || !listEl) return;
+    if (drafts.length === 0) {
+      box.classList.remove('show');
+      listEl.innerHTML = '';
+      return;
+    }
+    box.classList.add('show');
+    if (countEl) countEl.textContent = drafts.length;
+    listEl.innerHTML = drafts.map((d, idx) => {
+      const p = d.payload || {};
+      const imgCount = Array.isArray(p.beforeImages) ? p.beforeImages.length : 0;
+      const areaLabel = [p.section, p.zone].filter(Boolean).join(' / ') || 'ยังไม่ระบุพื้นที่หลัก (Section)';
+      return `
+        <div class="draft-item">
+          <div class="draft-item-info">
+            <div style="font-weight:700; color:var(--navy); font-family:var(--font-display);">
+              ${escapeHtml(areaLabel)} — ${escapeHtml(p.locationDetail || 'ไม่ระบุจุดที่พบ')}
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:2px;">
+              บันทึกเมื่อ: ${escapeHtml(d.savedAt)} | รูปภาพ: ${imgCount} รูป | ผู้รายงาน: ${escapeHtml(p.reporter || '-')}
+            </div>
+            <div style="font-size:12.5px; color:#334155; margin-top:3px;">${escapeHtml(p.unsafeCondition || '-')}</div>
+          </div>
+          <div class="draft-item-actions">
+            <button type="button" class="btn btn-secondary btn-small" onclick="loadDraftToForm(${idx})">✏️ ดึงลงฟอร์ม</button>
+            <button type="button" class="btn btn-primary btn-small" onclick="syncSingleOfflineDraft(${idx})">☁️ ส่งเข้าระบบ</button>
+            <button type="button" class="btn btn-secondary btn-small" style="color:#b91c1c;" onclick="deleteOfflineDraft(${idx})">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  function deleteOfflineDraft(idx) {
-    offlineDrafts.splice(idx, 1);
-    localStorage.setItem('safetrack_offline_drafts', JSON.stringify(offlineDrafts));
-    renderOfflineDrafts();
-    updateBadges();
+  function loadDraftToForm(index) {
+    const drafts = getOfflineDrafts();
+    const item = drafts[index];
+    if (!item || !item.payload) return;
+    const p = item.payload;
+    if (p.reportDateTime) document.getElementById('reportDateTime').value = p.reportDateTime;
+    document.getElementById('reporterSelect').value = p.reporter || '';
+    document.getElementById('sectionSelect').value = p.section || '';
+    updateZoneOptions();
+    document.getElementById('zoneInput').value = p.zone || '';
+    document.getElementById('locationDetail').value = p.locationDetail || '';
+    document.getElementById('hazardCategory').value = p.hazardCategory || '';
+    updateFormByHazardCategory();
+    document.getElementById('supervisorSelect').value = p.supervisor || '';
+    document.getElementById('unsafeCondition').value = p.unsafeCondition || '';
+    document.getElementById('potentialIncident').value = p.potentialIncident || '';
+    document.getElementById('longTermControl').value = p.longTermControl || '';
+
+    compressedImages.beforeImage = Array.isArray(p.beforeImages) ? p.beforeImages.map(img => ({ ...img })) : [];
+    renderMultiImagePreviews('beforeImage', 'beforePreviewWrap', 'beforeImageHint');
+
+    drafts.splice(index, 1);
+    setOfflineDrafts(drafts);
+    showToast('ดึงข้อมูลแบบร่างลงในฟอร์มแล้ว');
   }
 
-  function syncAllOfflineDrafts() { showToast('กรุณาส่งแบบร่างทีละรายการเมื่อออนไลน์'); }
+  function deleteOfflineDraft(index) {
+    const drafts = getOfflineDrafts();
+    drafts.splice(index, 1);
+    setOfflineDrafts(drafts);
+    showToast('ลบแบบร่างเรียบร้อยแล้ว');
+  }
 
-  // ==================== SHARE / EXPORT / PRINT (ฉบับเต็ม) ====================
+  async function syncSingleOfflineDraft(index) {
+    if (!navigator.onLine) return showToast('อุปกรณ์ยังออฟไลน์อยู่ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่ง', 'error');
+    const drafts = getOfflineDrafts();
+    const item = drafts[index];
+    if (!item || !item.payload) return;
+    const p = item.payload;
+    if (!p.reporter || !p.section || !p.zone || !p.locationDetail || !p.hazardCategory || !p.unsafeCondition) {
+      showToast('ข้อมูลในแบบร่างยังไม่ครบถ้วน ระบบจะดึงลงฟอร์มให้ตรวจสอบก่อน', 'error');
+      loadDraftToForm(index);
+      return;
+    }
+    showToast('กำลังส่งข้อมูลแบบร่างเข้าระบบ...');
+    try {
+      const res = await callSafeTrackApi('saveRiskReport', p);
+      if (res && res.success) {
+        drafts.splice(index, 1);
+        setOfflineDrafts(drafts);
+        showToast('ส่งรายงาน ' + res.reportId + ' เข้าระบบสำเร็จ!');
+        loadFullSystemData(false);
+        allHistoryData = [];
+        if (res.summaryForLine) openLineShareModal(res.isPositive ? 'positive' : 'report', res.summaryForLine, p.beforeImage || null);
+      } else {
+        showToast((res && res.message) || 'ไม่สามารถส่งข้อมูลได้', 'error');
+      }
+    } catch (e) {
+      showToast('ส่งข้อมูลไม่สำเร็จ: ' + getErrorMessage(e), 'error');
+    }
+  }
+
+  async function syncAllOfflineDrafts() {
+    if (!navigator.onLine) return showToast('อุปกรณ์ยังออฟไลน์อยู่ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่ง', 'error');
+    const drafts = getOfflineDrafts();
+    if (!drafts.length) return;
+    const btn = document.getElementById('syncAllDraftsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังส่งทั้งหมด...'; }
+    let successCount = 0;
+    const remaining = [];
+    for (const item of drafts) {
+      try {
+        const res = await callSafeTrackApi('saveRiskReport', item.payload);
+        if (res && res.success) successCount++;
+        else remaining.push(item);
+      } catch (e) { remaining.push(item); }
+    }
+    setOfflineDrafts(remaining);
+    if (btn) { btn.disabled = false; btn.textContent = '☁️ ส่งทั้งหมดเข้าระบบ'; }
+    if (successCount > 0) {
+      showToast(`ส่งแบบร่างเข้าระบบสำเร็จ ${successCount} รายการ!`);
+      loadFullSystemData(false);
+      allHistoryData = [];
+    }
+    if (remaining.length > 0) showToast(`เหลือแบบร่างที่ยังส่งไม่สำเร็จ ${remaining.length} รายการ`, 'error');
+  }
+
+  /* ==================== PHOTO MARKUP EDITOR (CIRCLE / ARROW / PEN) ==================== */
+  let markupState = {
+    inputId: '', wrapId: '', hintId: '', index: 0,
+    tool: 'circle', color: '#ef4444',
+    baseImg: null, shapes: [], isDrawing: false,
+    startX: 0, startY: 0, currentPoints: []
+  };
+
+  function openPhotoMarkupEditor(inputId, wrapId, hintId, index) {
+    const list = compressedImages[inputId] || [];
+    const item = list[index];
+    if (!item || !item.dataUrl) return;
+
+    const existing = document.getElementById('photoMarkupBackdrop');
+    if (existing) existing.remove();
+
+    markupState = {
+      inputId, wrapId, hintId, index,
+      tool: 'circle', color: '#ef4444',
+      baseImg: null, shapes: [], isDrawing: false,
+      startX: 0, startY: 0, currentPoints: []
+    };
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'photoMarkupBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(760px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">✏️ ชี้จุดเสี่ยง / วาดสัญลักษณ์บนรูปภาพ (รูปที่ ${index + 1})</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('photoMarkupBackdrop').remove()">×</button>
+        </div>
+
+        <div class="markup-toolbar">
+          <div class="markup-group">
+            <button type="button" class="tool-chip active" data-tool="circle" onclick="setMarkupTool('circle', this)">⭕ วงกลม</button>
+            <button type="button" class="tool-chip" data-tool="arrow" onclick="setMarkupTool('arrow', this)">↗️ ลูกศร</button>
+            <button type="button" class="tool-chip" data-tool="pen" onclick="setMarkupTool('pen', this)">✍️ ปากกา</button>
+          </div>
+          <div class="markup-group">
+            <button type="button" class="color-dot-btn active" style="background:#ef4444;" title="สีแดง (จุดเสี่ยง)" onclick="setMarkupColor('#ef4444', this)"></button>
+            <button type="button" class="color-dot-btn" style="background:#facc15;" title="สีเหลือง (เตือนระวัง)" onclick="setMarkupColor('#facc15', this)"></button>
+            <button type="button" class="color-dot-btn" style="background:#22c55e;" title="สีเขียว (ปลอดภัย/แก้ไขแล้ว)" onclick="setMarkupColor('#22c55e', this)"></button>
+          </div>
+          <div class="markup-group">
+            <button type="button" class="tool-chip" onclick="undoMarkupShape()">↩️ ย้อนกลับ</button>
+            <button type="button" class="tool-chip" onclick="clearMarkupShapes()">🗑️ ล้างทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="markup-canvas-wrap">
+          <canvas id="markupCanvas"></canvas>
+        </div>
+        <div style="font-size:12px; color:#64748b; margin-top:8px;">
+          💡 ใช้นิ้วลากหรือคลิกเมาส์ลากบนภาพเพื่อวงกลมหรือชี้ลูกศรตรงจุดที่ต้องการเน้น
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('photoMarkupBackdrop').remove()">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="saveMarkupToImage()">✓ บันทึกรูปที่วาดแล้ว</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const canvas = document.getElementById('markupCanvas');
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      markupState.baseImg = img;
+      redrawMarkupCanvas();
+      bindMarkupCanvasEvents(canvas);
+    };
+    img.src = item.dataUrl;
+  }
+
+  function setMarkupTool(tool, btnEl) {
+    markupState.tool = tool;
+    document.querySelectorAll('#photoMarkupBackdrop .tool-chip[data-tool]').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function setMarkupColor(color, btnEl) {
+    markupState.color = color;
+    document.querySelectorAll('#photoMarkupBackdrop .color-dot-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function undoMarkupShape() {
+    markupState.shapes.pop();
+    redrawMarkupCanvas();
+  }
+
+  function clearMarkupShapes() {
+    markupState.shapes = [];
+    redrawMarkupCanvas();
+  }
+
+  function getCanvasPointerPos(canvas, evt) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+  }
+
+  function bindMarkupCanvasEvents(canvas) {
+    const startDraw = (e) => {
+      e.preventDefault();
+      const pos = getCanvasPointerPos(canvas, e);
+      markupState.isDrawing = true;
+      markupState.startX = pos.x;
+      markupState.startY = pos.y;
+      markupState.currentPoints = [pos];
+    };
+    const moveDraw = (e) => {
+      if (!markupState.isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasPointerPos(canvas, e);
+      if (markupState.tool === 'pen') markupState.currentPoints.push(pos);
+      redrawMarkupCanvas(pos);
+    };
+    const endDraw = (e) => {
+      if (!markupState.isDrawing) return;
+      markupState.isDrawing = false;
+      const endPos = e.changedTouches ? getCanvasPointerPos(canvas, { touches: e.changedTouches }) : getCanvasPointerPos(canvas, e);
+      markupState.shapes.push({
+        tool: markupState.tool,
+        color: markupState.color,
+        x1: markupState.startX,
+        y1: markupState.startY,
+        x2: endPos.x,
+        y2: endPos.y,
+        points: [...markupState.currentPoints]
+      });
+      redrawMarkupCanvas();
+    };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+  }
+
+  function drawSingleShapeOnCtx(ctx, shape, lineWidth) {
+    ctx.save();
+    ctx.strokeStyle = shape.color;
+    ctx.fillStyle = shape.color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 4;
+
+    if (shape.tool === 'circle') {
+      const cx = (shape.x1 + shape.x2) / 2;
+      const cy = (shape.y1 + shape.y2) / 2;
+      const rx = Math.abs(shape.x2 - shape.x1) / 2;
+      const ry = Math.abs(shape.y2 - shape.y1) / 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, Math.max(rx, 4), Math.max(ry, 4), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (shape.tool === 'arrow') {
+      const dx = shape.x2 - shape.x1;
+      const dy = shape.y2 - shape.y1;
+      const angle = Math.atan2(dy, dx);
+      const headLen = Math.max(24, lineWidth * 4.5);
+      ctx.beginPath();
+      ctx.moveTo(shape.x1, shape.y1);
+      ctx.lineTo(shape.x2, shape.y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(shape.x2, shape.y2);
+      ctx.lineTo(shape.x2 - headLen * Math.cos(angle - Math.PI / 6), shape.y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(shape.x2 - headLen * Math.cos(angle + Math.PI / 6), shape.y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    } else if (shape.tool === 'pen' && shape.points && shape.points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(shape.points[0].x, shape.points[0].y);
+      for (let i = 1; i < shape.points.length; i++) ctx.lineTo(shape.points[i].x, shape.points[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function redrawMarkupCanvas(previewPos = null) {
+    const canvas = document.getElementById('markupCanvas');
+    if (!canvas || !markupState.baseImg) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(markupState.baseImg, 0, 0, canvas.width, canvas.height);
+    const strokeSize = Math.max(5, Math.round(Math.max(canvas.width, canvas.height) / 140));
+
+    markupState.shapes.forEach(s => drawSingleShapeOnCtx(ctx, s, strokeSize));
+    if (markupState.isDrawing && previewPos) {
+      drawSingleShapeOnCtx(ctx, {
+        tool: markupState.tool,
+        color: markupState.color,
+        x1: markupState.startX,
+        y1: markupState.startY,
+        x2: previewPos.x,
+        y2: previewPos.y,
+        points: markupState.currentPoints
+      }, strokeSize);
+    }
+  }
+
+  function saveMarkupToImage() {
+    const canvas = document.getElementById('markupCanvas');
+    if (!canvas) return;
+    const newDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const list = compressedImages[markupState.inputId] || [];
+    if (list[markupState.index]) {
+      list[markupState.index].dataUrl = newDataUrl;
+      renderMultiImagePreviews(markupState.inputId, markupState.wrapId, markupState.hintId);
+      showToast('✓ บันทึกวงกลม/ลูกศรลงบนรูปภาพแล้ว');
+    }
+    const backdrop = document.getElementById('photoMarkupBackdrop');
+    if (backdrop) backdrop.remove();
+  }
+
+  /* ==================== FORM & APP LOGIC ==================== */
+  function updateFormByHazardCategory() {
+    const cat = document.getElementById('hazardCategory').value;
+    const isPositive = cat.includes('Safe Act') || cat.includes('Good Practice');
+    const labelEl = document.getElementById('unsafeConditionLabel');
+    const textareaEl = document.getElementById('unsafeCondition');
+    const potGroup = document.getElementById('potentialIncidentGroup');
+    const potInput = document.getElementById('potentialIncident');
+    const ctrlLabel = document.getElementById('longTermControlLabel');
+    const ctrlInput = document.getElementById('longTermControl');
+    const supLabel = document.getElementById('supervisorLabel');
+    const imgLabel = document.getElementById('beforeImageLabel');
+    const noticeBox = document.getElementById('positiveNoticeBox');
+
+    if (isPositive) {
+      noticeBox.style.display = 'block';
+      labelEl.innerHTML = 'รายละเอียดพฤติกรรมความปลอดภัยที่น่าชื่นชม (Safe Act / Good Practice)<span class="required">*</span>';
+      textareaEl.placeholder = 'อธิบายการปฏิบัติงานที่ปลอดภัย การสวมใส่อุปกรณ์ PPE ครบถ้วน หรือการจัดการพื้นที่ที่เป็นแบบอย่างที่ดี...';
+      potGroup.style.display = 'none';
+      potInput.required = false;
+      ctrlLabel.textContent = 'ข้อเสนอแนะเพิ่มเติม / การขยายผล (ถ้ามี)';
+      ctrlInput.placeholder = 'เช่น เสนอชื่อรับรางวัล Safety Talk ประจำสัปดาห์...';
+      supLabel.textContent = 'หัวหน้างาน / ผู้รับเหมาที่ได้รับการชื่นชม';
+      imgLabel.innerHTML = '<span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายการปฏิบัติงานที่ปลอดภัย';
+    } else {
+      noticeBox.style.display = 'none';
+      potGroup.style.display = 'flex';
+      potInput.required = true;
+      ctrlLabel.textContent = 'แนวทางป้องกันและควบคุมในระยะยาว';
+      ctrlInput.placeholder = 'ระบุแนวทางป้องกันไม่ให้เกิดเหตุการณ์ซ้ำ (ถ้ามี)...';
+      supLabel.textContent = 'ผู้ควบคุมงาน / ผู้รับผิดชอบ';
+      imgLabel.innerHTML = '<span class="label-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>ภาพถ่ายประกอบ (สามารถกด ✏️ ชี้จุด/วาดวงกลมบนรูปได้)';
+      if (cat.includes('Unsafe Act')) {
+        labelEl.innerHTML = 'รายละเอียดการกระทำที่ไม่ปลอดภัย (Unsafe Act)<span class="required">*</span>';
+        textareaEl.placeholder = 'อธิบายพฤติกรรมหรือการปฏิบัติงานที่ไม่ปลอดภัยที่ตรวจพบ...';
+      } else if (cat.includes('Unsafe Condition')) {
+        labelEl.innerHTML = 'รายละเอียดสภาพการณ์ที่ไม่ปลอดภัย (Unsafe Condition)<span class="required">*</span>';
+        textareaEl.placeholder = 'อธิบายสภาพพื้นที่ เครื่องจักร หรือสิ่งแวดล้อมที่ไม่ปลอดภัยที่ตรวจพบ...';
+      } else {
+        labelEl.innerHTML = 'รายละเอียดความเสี่ยงที่พบ (Unsafe Act / Unsafe Condition)<span class="required">*</span>';
+        textareaEl.placeholder = 'อธิบายการกระทำที่ไม่ปลอดภัย หรือสภาพการณ์ที่ไม่ปลอดภัยที่ตรวจพบ...';
+      }
+    }
+  }
+
+  function applyBrandConfig() {
+    document.title = `${BRAND_CONFIG.systemName} | ${BRAND_CONFIG.companyName}`;
+    ['desktopSystemName', 'mobileSystemName'].forEach(id => document.getElementById(id).textContent = BRAND_CONFIG.systemName);
+    ['desktopCompanyName', 'mobileCompanyName', 'topbarCompanyName'].forEach(id => document.getElementById(id).textContent = BRAND_CONFIG.companyName);
+    document.getElementById('sidebarFooterText').innerHTML = `<strong>${escapeHtml(BRAND_CONFIG.companyName)}</strong><br>ระบบจัดการความปลอดภัยในการทำงาน`;
+    const fallbackSvg = `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="none" stroke="#f39200" stroke-width="7"/><path d="M50 18 A32 32 0 0 1 50 82" fill="none" stroke="#f39200" stroke-width="7"/><line x1="25" y1="34" x2="25" y2="66" stroke="#f39200" stroke-width="7"/><line x1="36" y1="34" x2="64" y2="34" stroke="#f39200" stroke-width="7"/><line x1="50" y1="34" x2="50" y2="70" stroke="#f39200" stroke-width="7"/></svg>`;
+    const logoHtml = BRAND_CONFIG.logoUrl ? `<img src="${escapeHtml(BRAND_CONFIG.logoUrl)}" alt="ITD Logo" onerror="this.parentElement.innerHTML=\`${fallbackSvg.replace(/"/g, "'")}\`">` : fallbackSvg;
+    document.getElementById('desktopLogoContainer').innerHTML = logoHtml;
+    document.getElementById('mobileLogoContainer').innerHTML = logoHtml;
+  }
+
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.classList.add('fade-out'); setTimeout(() => toast.remove(), 260); }, 3200);
+  }
+
+  function getHazardBadgeHtml(category) {
+    const cat = String(category || '');
+    let cls = '';
+    if (cat.includes('Safe Act') || cat.includes('Good Practice')) cls = 'haz-positive';
+    else if (cat.includes('Unsafe Act')) cls = 'haz-act';
+    else if (cat.includes('Unsafe Condition')) cls = 'haz-condition';
+    return `<span class="tag ${cls}"><span>${escapeHtml(cat)}</span></span>`;
+  }
+
+  function getStatusBadgeClass(status) {
+    if (status === 'แจ้งผลการแก้ไขแล้ว') return 'completed';
+    if (status === 'บันทึกการสังเกตการณ์แล้ว') return 'positive';
+    return 'pending';
+  }
+
+  function setupNavigation() {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.dataset.page) btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    });
+  }
+
+  function switchPage(page) {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.dataset.page) btn.classList.toggle('active', btn.dataset.page === page);
+    });
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) target.classList.add('active');
+    const fab = document.getElementById('fabAddReport');
+    if (fab) fab.classList.toggle('hidden', page === 'add-report' || page === 'admin');
+    const info = pageInformation[page];
+    if (info) { document.getElementById('pageTitle').textContent = info.title; document.getElementById('pageSubtitle').textContent = info.subtitle; }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (page === 'history' && allHistoryData.length === 0) loadActivityHistory(false);
+    if (page === 'admin' && isAdminLoggedIn()) renderAdminAllPanels();
+  }
+
+  function loadMasterData() {
+    callSafeTrackApi('getInitialMasterData').then(res => {
+      if (!res || !res.success) return;
+      areaData = res.areas || [];
+      userData = res.users || [];
+      const datalist = document.getElementById('userListDatalist');
+      if (datalist) {
+        datalist.innerHTML = '';
+        userData.forEach(item => { if (item.fullName) { const opt = document.createElement('option'); opt.value = item.fullName; datalist.appendChild(opt); } });
+      }
+      const sections = [...new Set(areaData.map(a => a.section).filter(Boolean))];
+      const sectionSelect = document.getElementById('sectionSelect');
+      sectionSelect.innerHTML = '<option value="">เลือกพื้นที่หลัก (Section)</option>';
+      sections.forEach(sec => { const opt = document.createElement('option'); opt.value = sec; opt.textContent = sec; sectionSelect.appendChild(opt); });
+      updateZoneOptions();
+      populateReportAreaFilter();
+      if (isAdminLoggedIn()) {
+        renderAdminUsersPanel();
+        renderAdminAreasPanel();
+      }
+    }).catch(err => console.error(err));
+  }
+
+  function updateZoneOptions() {
+    const section = document.getElementById('sectionSelect').value;
+    const zoneDatalist = document.getElementById('zoneListDatalist');
+    if (!zoneDatalist) return;
+    zoneDatalist.innerHTML = '';
+    const zonesFromMaster = areaData.filter(a => !section || a.section === section).map(a => a.areaName);
+    const zonesFromReports = allRiskReports.filter(r => !section || r.section === section).map(r => r.areaName);
+    const uniqueZones = [...new Set([...zonesFromMaster, ...zonesFromReports].filter(Boolean))];
+    uniqueZones.forEach(z => { const opt = document.createElement('option'); opt.value = z; zoneDatalist.appendChild(opt); });
+  }
+
+  function loadFullSystemData(notify = false) {
+    hideBoxMessage('dashboardMessage'); hideBoxMessage('reportsMessage'); hideBoxMessage('correctionListMessage');
+    callSafeTrackApi('getSafeTrackFullDataset').then(res => {
+      if (!res || !res.success) {
+        const errMsg = (res && res.message) || 'ไม่สามารถโหลดข้อมูลได้';
+        showBoxMessage('dashboardMessage', errMsg, 'error'); showBoxMessage('reportsMessage', errMsg, 'error');
+        return;
+      }
+      allRiskReports = Array.isArray(res.reports) ? res.reports : [];
+      dashboardSummaryCache = res.summary || {};
+      const pendingCount = Number(dashboardSummaryCache.pendingReports || 0);
+      const badge = document.getElementById('pendingNavBadge');
+      if (badge) { badge.textContent = pendingCount; badge.classList.toggle('show', pendingCount > 0); }
+      const mPendingBadge = document.getElementById('mobilePendingBadge');
+      if (mPendingBadge) { mPendingBadge.textContent = pendingCount; mPendingBadge.classList.toggle('show', pendingCount > 0); }
+      populateDashboardMonthFilter(allRiskReports);
+      applyDashboardPeriodFilter();
+      updateZoneOptions();
+      populateReportAreaFilter();
+      filterRiskReports();
+      renderCorrectionReports(allRiskReports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว'));
+      if (isAdminLoggedIn()) renderAdminReportsTable();
+      if (notify) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
+    }).catch(err => {
+      const msg = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + getErrorMessage(err);
+      showBoxMessage('dashboardMessage', msg, 'error'); showBoxMessage('reportsMessage', msg, 'error');
+    });
+  }
+
+  function getMonthKeyFromDate(d) { return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : ''; }
+
+  function populateDashboardMonthFilter(reports) {
+    const select = document.getElementById('dashboardMonthFilter');
+    if (!select) return;
+    const prevValue = select.value || 'ALL';
+    const monthMap = new Map();
+    reports.forEach(r => {
+      const d = parseThaiDate(r.reportDateTime);
+      if (d) {
+        const key = getMonthKeyFromDate(d);
+        if (!monthMap.has(key)) monthMap.set(key, { key, label: d.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }), count: 0 });
+        monthMap.get(key).count++;
+      }
+    });
+    const sortedMonths = Array.from(monthMap.values()).sort((a, b) => b.key.localeCompare(a.key));
+    select.innerHTML = `<option value="ALL">📊 ภาพรวมทั้งหมด (สะสม ${reports.length} รายการ)</option>`;
+    sortedMonths.forEach(m => { const opt = document.createElement('option'); opt.value = m.key; opt.textContent = `📅 เดือน ${m.label} (${m.count} รายการ)`; select.appendChild(opt); });
+    select.value = (prevValue === 'ALL' || monthMap.has(prevValue)) ? prevValue : 'ALL';
+  }
+
+  function matchCategoryFilter(reportCategory, filterVal) {
+    if (!filterVal || filterVal === 'ALL') return true;
+    const cat = String(reportCategory || '');
+    const isPos = cat.includes('Safe Act') || cat.includes('Good Practice');
+    if (filterVal === 'RISK_ONLY') return !isPos;
+    if (filterVal === 'Safe Act') return isPos;
+    return cat.includes(filterVal);
+  }
+
+  function applyDashboardPeriodFilter() {
+    const select = document.getElementById('dashboardMonthFilter');
+    const catSelect = document.getElementById('dashboardCategoryFilter');
+    const selectedMonth = select ? select.value : 'ALL';
+    const selectedCat = catSelect ? catSelect.value : 'ALL';
+    const isAllPeriod = (selectedMonth === 'ALL');
+
+    const reportsByCatForTrend = allRiskReports.filter(r => matchCategoryFilter(r.hazardCategory, selectedCat));
+    const targetReports = reportsByCatForTrend.filter(r => {
+      if (isAllPeriod) return true;
+      const d = parseThaiDate(r.reportDateTime);
+      return d && getMonthKeyFromDate(d) === selectedMonth;
+    });
+
+    const total = targetReports.length;
+    const pending = targetReports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว').length;
+    const completed = targetReports.filter(r => r.status === 'แจ้งผลการแก้ไขแล้ว').length;
+    const positive = targetReports.filter(r => r.status === 'บันทึกการสังเกตการณ์แล้ว' || String(r.hazardCategory || '').includes('Safe Act')).length;
+
+    document.getElementById('totalReports').textContent = total.toLocaleString('th-TH');
+    document.getElementById('pendingReports').textContent = pending.toLocaleString('th-TH');
+    document.getElementById('completedReports').textContent = completed.toLocaleString('th-TH');
+    document.getElementById('positiveReports').textContent = positive.toLocaleString('th-TH');
+
+    if (isAllPeriod) {
+      document.getElementById('totalReportsNote').textContent = 'จำนวนรายงานสะสมตามตัวกรอง';
+      document.getElementById('dashboardLatestTitle').textContent = 'รายการล่าสุด 10 รายการ';
+    } else {
+      const optText = select.options[select.selectedIndex].text.replace(/^📅\s*/, '').replace(/\s*\(\d+.*\)$/, '');
+      document.getElementById('totalReportsNote').textContent = `รายงานใน${optText}`;
+      document.getElementById('dashboardLatestTitle').textContent = `รายการใน${optText} (${total} รายการ)`;
+    }
+    renderDashboardAnalytics(targetReports, reportsByCatForTrend);
+  }
+
+  function renderMultiImagePreviews(inputId, wrapId, hintId) {
+    const wrap = document.getElementById(wrapId), hintEl = document.getElementById(hintId), list = compressedImages[inputId] || [];
+    if (!list.length) {
+      wrap.innerHTML = '';
+      wrap.style.display = 'none';
+      hintEl.textContent = `รองรับภาพจากกล้องมือถือ (สูงสุด ${MAX_MULTI_IMAGES} รูป) เมื่อเลือกรูปแล้วสามารถกดปุ่ม ✏️ ชี้จุด/วาดรูป บนภาพได้`;
+      return;
+    }
+    wrap.style.display = 'grid';
+    wrap.classList.add('multi-preview-grid');
+    wrap.innerHTML = list.map((item, idx) => `
+      <div class="multi-preview-item">
+        <img src="${escapeHtml(item.dataUrl)}" alt="รูปที่ ${idx + 1}" onclick="openImageLightbox('${escapeHtml(item.dataUrl)}', 'รูปที่ ${idx + 1}')">
+        <div class="multi-item-actions">
+          <button type="button" class="multi-annotate-btn" onclick="openPhotoMarkupEditor('${inputId}', '${wrapId}', '${hintId}', ${idx})">✏️ ชี้จุด/วาด</button>
+          <button type="button" class="multi-remove-btn" onclick="removeSingleImage('${inputId}', '${wrapId}', '${hintId}', ${idx})">✕ ลบรูป</button>
+        </div>
+      </div>
+    `).join('');
+    const totalKb = list.reduce((sum, item) => sum + Math.round((item.dataUrl.length * 3) / 4 / 1024), 0);
+    hintEl.textContent = `เลือกแล้ว ${list.length} / ${MAX_MULTI_IMAGES} รูป (ขนาดรวม ~${totalKb} KB) — กดปุ่ม "✏️ ชี้จุด/วาด" เพื่อวงกลมหรือชี้ลูกศรได้`;
+  }
+
+  function removeSingleImage(inputId, wrapId, hintId, indexToRemove) {
+    compressedImages[inputId] = (compressedImages[inputId] || []).filter((_, idx) => idx !== indexToRemove);
+    if (compressedImages[inputId].length === 0) document.getElementById(inputId).value = '';
+    renderMultiImagePreviews(inputId, wrapId, hintId);
+  }
+
+  function compressSingleFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 1280; let width = img.width, height = img.height;
+          if (width > MAX || height > MAX) { if (width > height) { height = Math.round(height * MAX / width); width = MAX; } else { width = Math.round(width * MAX / height); height = MAX; } }
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve({ fileName: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.8) });
+        };
+        img.onerror = reject; img.src = e.target.result;
+      };
+      reader.onerror = reject; reader.readAsDataURL(file);
+    });
+  }
+
+  function setupImageCompression(inputId, wrapId, _previewId, hintId) {
+    const input = document.getElementById(inputId);
+    input.setAttribute('multiple', 'multiple');
+    input.addEventListener('change', async function () {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const validFiles = files.filter(f => f.type.startsWith('image/'));
+      const currentList = compressedImages[inputId] || [];
+      const availableSlots = MAX_MULTI_IMAGES - currentList.length;
+      if (availableSlots <= 0) { showToast(`แนบรูปได้สูงสุด ${MAX_MULTI_IMAGES} รูปต่อครั้ง`, 'error'); input.value = ''; return; }
+      const filesToProcess = validFiles.slice(0, availableSlots);
+      document.getElementById(hintId).textContent = `กำลังปรับขนาดรูปภาพ ${filesToProcess.length} รูป...`;
+      try {
+        const processed = await Promise.all(filesToProcess.map(compressSingleFile));
+        compressedImages[inputId] = [...currentList, ...processed];
+        renderMultiImagePreviews(inputId, wrapId, hintId);
+      } catch (err) { showToast('เกิดข้อผิดพลาดในการย่อขนาดรูปภาพ', 'error'); renderMultiImagePreviews(inputId, wrapId, hintId); }
+      input.value = '';
+    });
+  }
+
+  function clearImageField(inputId, wrapId, _previewId, hintId) {
+    document.getElementById(inputId).value = ''; compressedImages[inputId] = []; renderMultiImagePreviews(inputId, wrapId, hintId);
+  }
+
+  function dataUrlToFile(dataUrl, fileName) {
+    const arr = dataUrl.split(','), mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg', bstr = atob(arr[1]);
+    let n = bstr.length; const u8arr = new Uint8Array(n); while (n--) u8arr[n] = bstr.charCodeAt(n);
+    return new File([u8arr], fileName, { type: mime });
+  }
+
+  function submitRiskReport(event) {
+    event.preventDefault();
+    const payload = buildCurrentFormPayload();
+    if (!navigator.onLine) {
+      if (saveCurrentFormToDraft(true)) {
+        showBoxMessage('formMessage', '📡 อุปกรณ์กำลังออฟไลน์ ระบบได้บันทึกข้อมูลเป็น "แบบร่าง (Offline Draft)" ไว้ในเครื่องให้แล้ว', 'success');
+      }
+      return;
+    }
+
+    const btn = document.getElementById('saveRiskBtn'); hideBoxMessage('formMessage');
+    btn.disabled = true; btn.textContent = 'กำลังบันทึกข้อมูล...';
+    const firstImage = payload.beforeImage;
+
+    callSafeTrackApi('saveRiskReport', payload).then(res => {
+      btn.disabled = false; btn.textContent = 'บันทึกรายงาน';
+      if (res && res.success) {
+        showToast('บันทึกรายงาน ' + res.reportId + ' สำเร็จ!');
+        showBoxMessage('formMessage', '✓ ' + res.message + ' (' + res.reportId + ')', 'success');
+        document.getElementById('riskForm').reset();
+        clearImageField('beforeImage', 'beforePreviewWrap', 'beforePreview', 'beforeImageHint');
+        setCurrentDateTime('reportDateTime'); updateZoneOptions(); updateFormByHazardCategory();
+        loadFullSystemData(false); allHistoryData = [];
+        if (res.summaryForLine) openLineShareModal(res.isPositive ? 'positive' : 'report', res.summaryForLine, firstImage);
+      } else {
+        showBoxMessage('formMessage', (res && res.message) || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+      }
+    }).catch(err => {
+      btn.disabled = false; btn.textContent = 'บันทึกรายงาน';
+      if (saveCurrentFormToDraft(true)) {
+        showBoxMessage('formMessage', '⚠️ การเชื่อมต่อขัดข้อง ระบบได้สำรองข้อมูลเป็น "แบบร่าง (Offline Draft)" ไว้ในเครื่องให้เรียบร้อยแล้ว', 'success');
+      } else {
+        showBoxMessage('formMessage', 'เกิดข้อผิดพลาด: ' + getErrorMessage(err), 'error');
+      }
+    });
+  }
+
+  /* ==================== EDITABLE LINE SHARE MODAL ==================== */
+  function openLineShareModal(type, info, localImageObj = null) {
+    const existing = document.getElementById('lineShareBackdrop'); if (existing) existing.remove();
+    const defaultMessageText = type === 'positive'
+      ? `🌟 [แจ้งการปฏิบัติงานที่ปลอดภัยดีเยี่ยม - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียดที่ชื่นชม: ${info.unsafeCondition}\nหัวหน้างาน/ผู้รับเหมา: ${info.supervisor}\nผู้บันทึก: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
+      : type === 'report'
+      ? `⚠️ [แจ้งพบความเสี่ยง - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่/เวลา: ${info.reportDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText}\nจุดที่พบ: ${info.locationDetail}\nประเภท: ${info.hazardCategory}\nรายละเอียด: ${info.unsafeCondition}\nผู้รับผิดชอบ: ${info.supervisor}\nผู้รายงาน: ${info.reporter}` + (info.imageUrl ? `\nภาพประกอบ: ${info.imageUrl}` : '')
+      : `✅ [แจ้งผลการแก้ไขแล้ว - ${BRAND_CONFIG.companyName}]\nรหัส: ${info.reportId}\nวันที่แก้ไข: ${info.correctionDateTime}\nพื้นที่หลัก (Section) / โซน: ${info.areaText} (${info.locationDetail})\nผลการแก้ไข: ${info.correctionDetail}\nผู้ดำเนินการแก้ไข: ${info.correctedBy}\nผู้ตรวจสอบ: ${info.recordedBy}` + (info.imageUrl ? `\nภาพหลังแก้ไข: ${info.imageUrl}` : '');
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'lineShareBackdrop';
+    const hasImageFile = Boolean(localImageObj && localImageObj.dataUrl);
+
+    backdrop.innerHTML = `
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 class="modal-title">สรุปข้อความแจ้งกลุ่ม LINE</h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('lineShareBackdrop').remove()">×</button>
+        </div>
+        ${hasImageFile ? `<div class="line-tip-box">✏️ คุณสามารถ <strong>พิมพ์แก้ไข ลบ หรือเพิ่มข้อความ</strong> ในกล่องด้านล่างได้ตามต้องการ ก่อนกดปุ่มคัดลอกหรือส่งเข้า LINE</div>` : `<div class="line-tip-box">✏️ สามารถพิมพ์แก้ไขหรือปรับข้อความด้านล่างก่อนกดส่งเข้า LINE ได้ทันที</div>`}
+        <textarea class="line-edit-textarea" id="lineShareTextarea"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-small" id="resetLineTextBtn" title="คืนค่าข้อความเดิม">↺ คืนค่าเริ่มต้น</button>
+            <button type="button" class="btn btn-secondary btn-small" style="color:#b91c1c;" id="clearLineTextBtn" title="ล้างข้อความทั้งหมด">🗑️ ล้างข้อความ</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-small" id="copyLineTextBtn">📋 คัดลอกข้อความ</button>
+            ${hasImageFile ? `<button type="button" class="btn btn-orange btn-small" id="shareImageLineBtn">📲 ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</button>` : ''}
+            <button type="button" class="btn btn-line btn-small" id="openLineTextOnlyBtn">ส่งเฉพาะข้อความเข้า LINE ↗</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const textarea = document.getElementById('lineShareTextarea');
+    textarea.value = defaultMessageText;
+
+    const getEditedText = () => textarea.value;
+    const copyTextHelper = () => {
+      const txt = getEditedText();
+      return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).catch(() => {}) : Promise.resolve();
+    };
+
+    document.getElementById('resetLineTextBtn').addEventListener('click', () => {
+      textarea.value = defaultMessageText;
+      showToast('คืนค่าข้อความเริ่มต้นแล้ว');
+    });
+
+    document.getElementById('clearLineTextBtn').addEventListener('click', () => {
+      textarea.value = '';
+      textarea.focus();
+    });
+
+    document.getElementById('copyLineTextBtn').addEventListener('click', function () {
+      copyTextHelper().then(() => {
+        showToast('คัดลอกข้อความที่แก้ไขแล้วลงคลิปบอร์ด!');
+        this.textContent = '✓ คัดลอกแล้ว!';
+      });
+    });
+
+    document.getElementById('openLineTextOnlyBtn').addEventListener('click', function () {
+      const txt = getEditedText();
+      window.open('https://line.me/R/msg/text/?' + encodeURIComponent(txt), '_blank');
+    });
+
+    if (hasImageFile) {
+      document.getElementById('shareImageLineBtn').addEventListener('click', async function () {
+        const txt = getEditedText();
+        await copyTextHelper();
+        try {
+          const imgFile = dataUrlToFile(localImageObj.dataUrl, (info.reportId || 'safetrack') + '.jpg');
+          if (navigator.canShare && navigator.canShare({ files: [imgFile] })) {
+            await navigator.share({ files: [imgFile], title: 'SafeTrack ' + (info.reportId || '') });
+          } else {
+            window.open('https://line.me/R/msg/text/?' + encodeURIComponent(txt), '_blank');
+          }
+        } catch (e) {}
+      });
+    }
+  }
+
   function shareCurrentReportToLine() {
-    if (!currentDetailReport) return;
-    const r = currentDetailReport;
-    const text = `[SafeTrack] ${r.reportId}\nพื้นที่: ${r.section || '-'} / ${r.areaName || '-'}\nประเภท: ${r.hazardCategory || '-'}\nรายละเอียด: ${r.unsafeCondition || '-'}\nสถานะ: ${r.status || '-'}`;
-    navigator.clipboard?.writeText(text).then(() => showToast('คัดลอกข้อความสำหรับวางใน LINE แล้ว')).catch(() => showToast('ไม่สามารถคัดลอกข้อความได้', 'error'));
+    if (!currentReportForPrint) return;
+    const r = currentReportForPrint, corrections = Array.isArray(r.corrections) ? r.corrections : [], latestCorr = corrections[corrections.length - 1] || null;
+    const areaText = [r.section, r.areaName].filter(Boolean).join(' / ');
+    const isPos = r.status === 'บันทึกการสังเกตการณ์แล้ว' || String(r.hazardCategory || '').includes('Safe Act');
+    if (isPos) openLineShareModal('positive', { reportId: r.reportId, reportDateTime: r.reportDateTime, areaText, locationDetail: r.locationDetail, hazardCategory: r.hazardCategory, unsafeCondition: r.unsafeCondition, supervisor: r.supervisor || '-', reporter: r.reporter, imageUrl: r.beforeImageUrl || '' });
+    else if (r.status === 'แจ้งผลการแก้ไขแล้ว' && latestCorr) openLineShareModal('correction', { reportId: r.reportId, correctionDateTime: latestCorr.correctionDateTime, areaText, locationDetail: r.locationDetail, correctionDetail: latestCorr.correctionDetail, correctedBy: latestCorr.correctedBy, recordedBy: latestCorr.recordedBy, imageUrl: latestCorr.afterImageUrl || '' });
+    else openLineShareModal('report', { reportId: r.reportId, reportDateTime: r.reportDateTime, areaText, locationDetail: r.locationDetail, hazardCategory: r.hazardCategory, unsafeCondition: r.unsafeCondition, supervisor: r.supervisor || '-', reporter: r.reporter, imageUrl: r.beforeImageUrl || '' });
   }
 
   function exportReportsToExcel() {
-    const rows = getFilteredReports().map(r => ({
-      'รหัสรายงาน': r.reportId || '',
-      'วันเวลาที่พบ': formatDateTimeShort(r.reportDateTime),
-      'พื้นที่หลัก': r.section || '',
-      'โซน': r.areaName || '',
-      'ประเภท': r.hazardCategory || '',
-      'รายละเอียด': r.unsafeCondition || '',
-      'ผู้รายงาน': r.reporter || '',
-      'สถานะ': r.status || ''
-    }));
-    if (!rows.length) return showToast('ไม่มีข้อมูลสำหรับส่งออก', 'error');
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'SafeTrack');
-    XLSX.writeFile(wb, 'SafeTrack_Reports.xlsx');
+    const targetList = (Array.isArray(filteredRiskReports) && filteredRiskReports.length > 0) ? filteredRiskReports : allRiskReports;
+    if (!targetList.length) return showToast('ไม่มีข้อมูลรายการให้ส่งออก', 'error');
+    const headers = ['รหัสรายงาน', 'วันและเวลาที่พบ', 'พื้นที่หลัก (Section)', 'โซน (Zone)', 'ตำแหน่งที่พบ', 'ประเภทการรายงาน', 'รายละเอียด', 'อุบัติเหตุที่อาจเกิดขึ้น', 'แนวทางควบคุม', 'ผู้รายงาน', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่แก้ไข', 'ผู้แก้ไข', 'ผลการแก้ไข', 'ผู้ตรวจสอบ', 'ภาพก่อนแก้ไข', 'ภาพหลังแก้ไข'];
+    const rows = targetList.map(r => { const c = (r.corrections || [])[0] || {}; return [r.reportId, r.reportDateTime, r.section, r.areaName, r.locationDetail, r.hazardCategory, r.unsafeCondition, r.potentialIncident, r.longTermControl, r.reporter, r.supervisor, r.status, c.correctionDateTime || '', c.correctedBy || '', c.correctionDetail || '', c.recordedBy || '', r.beforeImageUrl || '', c.afterImageUrl || '']; });
+    if (typeof XLSX !== 'undefined') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'SafeTrack'); XLSX.writeFile(wb, 'SafeTrack_Report.xlsx'); }
   }
 
-  function printFilteredReports() {
-    const rows = getFilteredReports();
-    if (!rows.length) return showToast('ไม่มีรายการสำหรับพิมพ์', 'error');
-    const win = window.open('', '_blank');
-    if (!win) return showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์รายงาน', 'error');
+  function openImageLightbox(imgSrc, captionText) {
+    if (!imgSrc) return;
+    const old = document.getElementById('imageLightboxBackdrop'); if (old) old.remove();
+    const div = document.createElement('div'); div.className = 'lightbox-backdrop'; div.id = 'imageLightboxBackdrop'; div.onclick = () => div.remove();
+    div.innerHTML = `<img class="lightbox-img" src="${escapeHtml(imgSrc)}"><div class="lightbox-caption">${escapeHtml(captionText || '')}</div>`;
+    document.body.appendChild(div);
+  }
 
-    const nowText = new Date().toLocaleString('th-TH');
-    win.document.write(`<!DOCTYPE html>
+  function populateReportAreaFilter() {
+    const select = document.getElementById('reportAreaFilter'), prev = select.value;
+    select.innerHTML = '<option value="">ทุกพื้นที่หลัก (Section)</option>';
+    const sections = [...new Set([...areaData.map(a => a.section), ...allRiskReports.map(r => r.section)].filter(Boolean))];
+    sections.forEach(sec => { const opt = document.createElement('option'); opt.value = sec; opt.textContent = sec; select.appendChild(opt); });
+    if (sections.includes(prev)) select.value = prev;
+  }
+
+  function filterRiskReports() {
+    const kw = document.getElementById('reportSearch').value.trim().toLowerCase();
+    const cat = document.getElementById('reportCategoryFilter').value;
+    const status = document.getElementById('reportStatusFilter').value;
+    const section = document.getElementById('reportAreaFilter').value;
+    filteredRiskReports = allRiskReports.filter(r => {
+      const text = [r.reportId, r.reporter, r.locationDetail, r.hazardCategory, r.unsafeCondition, r.areaName, r.section].join(' ').toLowerCase();
+      return (!kw || text.includes(kw)) && matchCategoryFilter(r.hazardCategory, cat) && (!status || r.status === status) && (!section || r.section === section);
+    });
+    renderAllRiskReports();
+  }
+
+  function renderAllRiskReports() {
+    const list = document.getElementById('allReportsList'), count = document.getElementById('reportResultCount');
+    list.innerHTML = '';
+    count.textContent = `แสดง ${filteredRiskReports.length} รายการ จากทั้งหมด ${allRiskReports.length} รายการ`;
+    if (!filteredRiskReports.length) return list.innerHTML = `<div class="empty-state">ไม่พบรายการที่ตรงกับเงื่อนไข</div>`;
+    filteredRiskReports.forEach(report => {
+      const statusCls = getStatusBadgeClass(report.status);
+      const thumbUrl = getDriveDisplayUrl(report.beforeImageFileId, report.beforeImageUrl, 'w240');
+      const fullImgUrl = getDriveDisplayUrl(report.beforeImageFileId, report.beforeImageUrl, 'w1000');
+      const card = document.createElement('div'); card.className = 'report-card';
+      card.innerHTML = `<div class="report-card-main">${thumbUrl ? `<img class="report-thumb" src="${escapeHtml(thumbUrl)}" onclick="openImageLightbox('${escapeHtml(fullImgUrl)}', '${escapeHtml(report.reportId)}')" onerror="this.style.display='none'">` : ''}<div class="report-card-body"><div class="report-id">${escapeHtml(report.reportId)}</div><div class="report-location">${escapeHtml(report.locationDetail || 'ไม่ระบุตำแหน่ง')}</div><div class="report-meta"><span>📅 ${escapeHtml(report.reportDateTime)}</span><span>📍 ${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</span><span>👤 ${escapeHtml(report.reporter)}</span></div>${getHazardBadgeHtml(report.hazardCategory)}<div class="report-description">${escapeHtml(report.unsafeCondition)}</div></div></div><div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;"><span class="report-status ${statusCls}">${escapeHtml(report.status)}</span><button type="button" class="btn btn-primary btn-small view-detail-btn">ดูรายละเอียด</button></div>`;
+      card.querySelector('.view-detail-btn').addEventListener('click', () => showAllReportDetail(report));
+      list.appendChild(card);
+    });
+  }
+
+  function showAllReportDetail(report) {
+    currentReportForPrint = report;
+    const container = document.getElementById('allReportDetail');
+    const statusCls = getStatusBadgeClass(report.status);
+    const isPos = report.status === 'บันทึกการสังเกตการณ์แล้ว' || String(report.hazardCategory || '').includes('Safe Act');
+    const corrections = Array.isArray(report.corrections) ? report.corrections : [];
+    const latestCorrection = corrections[corrections.length - 1] || null;
+    container.innerHTML = `<div style="margin-bottom:12px;"><span class="report-status ${statusCls}">${escapeHtml(report.status)}</span></div><div class="detail-section-title">1. ข้อมูลที่ตรวจพบ</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">วันและเวลาที่พบ</div><div class="detail-value">${escapeHtml(report.reportDateTime)}</div></div><div class="detail-item"><div class="detail-label">ผู้รายงาน</div><div class="detail-value">${escapeHtml(report.reporter)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่หลัก (Section) / โซน (Zone)</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item"><div class="detail-label">ตำแหน่งที่พบ</div><div class="detail-value">${escapeHtml(report.locationDetail)}</div></div><div class="detail-item"><div class="detail-label">ประเภทการรายงาน</div><div class="detail-value">${escapeHtml(report.hazardCategory)}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>${isPos ? `<div class="detail-section-title">2. ภาพถ่ายประกอบ</div><div>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Safe Act')}</div>` : `<div class="detail-section-title">2. ผลการแก้ไข &amp; Before/After</div><div class="ba-image-grid"><div class="ba-image-card"><span class="ba-badge before">ก่อนแก้ไข</span>${renderDriveImageHtml(report.beforeImageFileId, report.beforeImageUrl, 'Before')}</div><div class="ba-image-card"><span class="ba-badge after">หลังแก้ไข</span>${latestCorrection ? renderDriveImageHtml(latestCorrection.afterImageFileId, latestCorrection.afterImageUrl, 'After') : '<div class="detail-value" style="color:var(--muted);">ยังไม่มีภาพหลังแก้ไข</div>'}</div></div>`}`;
+    const card = document.getElementById('allReportDetailCard'); card.classList.remove('form-hidden'); card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderDriveImageHtml(fileId, url, altText) {
+    const imgSrc = getDriveDisplayUrl(fileId, url, 'w1000');
+    if (!imgSrc) return `<div class="detail-value" style="color:var(--muted); padding:20px 0;">ไม่มีภาพถ่ายแนบ</div>`;
+    return `<img class="report-detail-image" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(altText)}" onclick="openImageLightbox('${escapeHtml(imgSrc)}', '${escapeHtml(altText)}')" onerror="this.style.display='none'"><a class="before-image-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">เปิดดูภาพต้นฉบับใน Drive ↗</a>`;
+  }
+
+  function getDriveDisplayUrl(fileId, url, size = 'w1000') {
+    let id = String(fileId || '').trim();
+    if (!id && url) { const m = String(url).split(/[\n,]+/)[0].trim().match(/\/file\/d\/([^/]+)|[?&]id=([^&]+)/); if (m) id = m[1] || m[2]; }
+    return id ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=' + size) : (String(url || '').split(/[\n,]+/)[0].trim());
+  }
+
+  function renderCorrectionReports(pendingList) {
+    const list = document.getElementById('correctionReportList'), count = document.getElementById('pendingCount');
+    list.innerHTML = ''; count.textContent = `รายการที่รอบันทึกผลการแก้ไข: ${pendingList.length} รายการ`;
+    if (!pendingList.length) return list.innerHTML = `<div class="empty-state">ไม่มีรายการความเสี่ยงที่รอบันทึกผลการแก้ไข</div>`;
+    pendingList.forEach(report => {
+      const card = document.createElement('div'); card.className = 'report-card';
+      card.innerHTML = `<div class="report-card-main"><div class="report-card-body"><div class="report-id">${escapeHtml(report.reportId)}</div><div class="report-location">${escapeHtml(report.locationDetail)}</div><div class="report-meta"><span>📅 ${escapeHtml(report.reportDateTime)}</span><span>📍 ${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</span></div>${getHazardBadgeHtml(report.hazardCategory)}<div class="report-description">${escapeHtml(report.unsafeCondition)}</div></div></div><button type="button" class="btn btn-primary btn-small select-corr-btn">เลือกบันทึกผล</button>`;
+      card.querySelector('.select-corr-btn').addEventListener('click', () => selectReportForCorrection(report));
+      list.appendChild(card);
+    });
+  }
+
+  function selectReportForCorrection(report) {
+    selectedCorrectionReport = report;
+    document.getElementById('selectedReportDetail').innerHTML = `<div class="detail-grid"><div class="detail-item"><div class="detail-label">รหัสรายงาน</div><div class="detail-value">${escapeHtml(report.reportId)}</div></div><div class="detail-item"><div class="detail-label">พื้นที่หลัก (Section) / โซน</div><div class="detail-value">${escapeHtml([report.section, report.areaName].filter(Boolean).join(' / '))}</div></div><div class="detail-item" style="grid-column:1/-1;"><div class="detail-label">รายละเอียด</div><div class="detail-value">${escapeHtml(report.unsafeCondition)}</div></div></div>`;
+    document.getElementById('selectedReportCard').classList.remove('form-hidden'); document.getElementById('correctionFormCard').classList.remove('form-hidden'); resetCorrectionForm(true);
+  }
+
+  function clearSelectedReport() { selectedCorrectionReport = null; document.getElementById('selectedReportCard').classList.add('form-hidden'); document.getElementById('correctionFormCard').classList.add('form-hidden'); resetCorrectionForm(true); }
+  function resetCorrectionForm(clearMsg) { document.getElementById('correctionForm').reset(); setCurrentDateTime('correctionDateTime'); clearImageField('afterImage', 'afterPreviewWrap', 'afterPreview', 'afterImageHint'); if (clearMsg) hideBoxMessage('correctionMessage'); }
+
+  function submitCorrection(event) {
+    event.preventDefault();
+    if (!selectedCorrectionReport) return;
+    const btn = document.getElementById('saveCorrectionBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึกผล...';
+    const attachedAfterImages = (compressedImages.afterImage || []).map(item => ({ ...item }));
+    const firstAfterImage = attachedAfterImages[0] || null;
+    callSafeTrackApi('saveCorrection', { reportId: selectedCorrectionReport.reportId, correctionDateTime: document.getElementById('correctionDateTime').value, correctedBy: document.getElementById('correctedBy').value.trim(), correctionDetail: document.getElementById('correctionDetail').value.trim(), recordedBy: document.getElementById('correctionRecordedBy').value.trim(), afterImageDataUrl: firstAfterImage ? firstAfterImage.dataUrl : '', afterImages: attachedAfterImages }).then(res => {
+      btn.disabled = false; btn.textContent = 'ยืนยันบันทึกผลการแก้ไข';
+      if (res && res.success) { showToast('บันทึกผลการแก้ไขเรียบร้อยแล้ว!'); clearSelectedReport(); loadFullSystemData(false); allHistoryData = []; if (res.summaryForLine) openLineShareModal('correction', res.summaryForLine, firstAfterImage); }
+    }).catch(() => { btn.disabled = false; btn.textContent = 'ยืนยันบันทึกผลการแก้ไข'; });
+  }
+
+  function executePrintWindow(title, bodyHtml) {
+    const win = window.open('', '_blank');
+    if (!win) return showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์เอกสาร PDF/A4', 'error');
+    const html = `<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>สรุปรายการความเสี่ยง SafeTrack</title>
+  <title>${escapeHtml(title)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Sarabun', sans-serif; margin: 0; padding: 14px; color: #1c2833; background: #fff; font-size: 11.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    h1 { font-family: 'Prompt', sans-serif; margin: 0; font-size: 18px; color: #142b45; }
-    .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #142b45; padding-bottom: 8px; margin-bottom: 12px; }
-    .meta { text-align: right; font-size: 11px; color: #64768a; }
-    table { width: 100%; border-collapse: collapse; table-layout: auto; }
-    th { background: #142b45; color: #fff; font-family: 'Prompt', sans-serif; font-weight: 600; padding: 7px 6px; text-align: left; border: 1px solid #142b45; white-space: nowrap; }
-    td { padding: 6px; border: 1px solid #cbd5e1; vertical-align: top; word-break: break-word; }
-    tr:nth-child(even) td { background: #f8fafc; }
-    .status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-    .st-pending { background: #fff6e5; color: #d98200; }
-    .st-completed { background: #e7f6ef; color: #1b8a5a; }
-    .st-positive { background: #e8f1fd; color: #1d6fd8; }
-    @media print {
-      @page { size: A4 landscape; margin: 10mm; }
-      body { padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      color: #1c2833;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
+    h1, h2, h3, .print-title, .stat-value { font-family: 'Prompt', 'Sarabun', sans-serif; }
+    .print-page { page-break-after: always; padding-bottom: 10px; }
+    .print-page:last-child { page-break-after: auto; }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2.5px solid #142b45;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .print-header-left h1 { margin: 0; font-size: 18px; color: #142b45; }
+    .print-header-left p { margin: 2px 0 0; font-size: 12px; color: #64768a; }
+    .print-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: 'Prompt', sans-serif;
+    }
+    .print-badge.pending { background: #fff6e5; color: #d98200; border: 1px solid #f5d08a; }
+    .print-badge.completed { background: #e7f6ef; color: #1b8a5a; border: 1px solid #a7dfc2; }
+    .print-badge.positive { background: #e8f1fd; color: #1d6fd8; border: 1px solid #b8d3f9; }
+    .print-section-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #142b45;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-left: 4px solid #0e9f9a;
+      margin: 12px 0 8px;
+    }
+    .print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    .print-item { display: flex; flex-direction: column; gap: 2px; }
+    .print-item.full { grid-column: 1 / -1; }
+    .print-label { font-size: 11px; color: #64768a; font-weight: 600; }
+    .print-value { font-size: 12.5px; color: #1c2833; word-break: break-word; }
+    .print-ba-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .print-ba-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #f8fafc;
+      break-inside: avoid;
+    }
+    .print-ba-box img {
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      display: block;
+      margin: 6px auto 0;
+    }
+    .print-ba-label {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Prompt', sans-serif;
+    }
+    .print-ba-label.before { background: #fdecec; color: #d64545; }
+    .print-ba-label.after { background: #e7f6ef; color: #1b8a5a; }
+    .print-empty-img { padding: 36px 10px; color: #94a3b8; font-size: 12px; }
+    .print-footer {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64768a;
+    }
+
+    /* Dashboard print styles */
+    .dashboard-toolbar, .message, .btn, button { display: none !important; }
+    .dashboard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff; break-inside: avoid; }
+    .stat-label { font-size: 11.5px; color: #64768a; font-weight: 600; }
+    .stat-value { font-size: 24px; font-weight: 700; color: #142b45; margin: 4px 0 2px; }
+    .stat-note { font-size: 10.5px; color: #64768a; }
+    .stat-icon-badge { display: none; }
+    .dashboard-chart-grid, .dashboard-table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+    .chart-wide { grid-column: 1 / -1; }
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff; break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; }
+    .card-title { margin: 0 0 2px; font-size: 13.5px; color: #142b45; }
+    .card-description { margin: 0 0 8px; font-size: 11px; color: #64768a; }
+    .donut-wrap { display: flex; align-items: center; gap: 12px; }
+    .donut-svg { width: 105px; height: 105px; flex: 0 0 105px; }
+    .chart-legend { flex: 1; font-size: 11px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .bar-row { display: grid; grid-template-columns: 100px 1fr 30px; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 6px; }
+    .bar-track { height: 9px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-value { text-align: right; font-weight: 700; }
+    .trend-svg { width: 100%; height: 150px; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: #142b45; font-weight: 700; }
+    th.num, td.num { text-align: right; }
   </style>
 </head>
-<body>
-  <div class="print-header">
-    <div>
-      <h1>สรุปรายการแจ้งความเสี่ยงและการสังเกตการณ์</h1>
-      <div style="font-size:11.5px; color:#64768a;">${escapeHtml(BRAND_CONFIG.systemName)} | ${escapeHtml(BRAND_CONFIG.companyName)}</div>
-    </div>
-    <div class="meta">จำนวนทั้งหมด: <strong>${rows.length}</strong> รายการ<br>วันที่พิมพ์: ${escapeHtml(nowText)}</div>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:9%;">รหัส</th>
-        <th style="width:10%;">วันที่พบ</th>
-        <th style="width:14%;">พื้นที่ / โซน</th>
-        <th style="width:10%;">ประเภท</th>
-        <th style="width:27%;">รายละเอียดที่พบ</th>
-        <th style="width:10%;">ผู้รายงาน</th>
-        <th style="width:10%;">ผู้แก้ไข</th>
-        <th style="width:10%;">สถานะ</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rows.map(r => {
-        const cls = r.status === 'แจ้งผลการแก้ไขแล้ว' ? 'st-completed' : (r.status === 'บันทึกการสังเกตการณ์แล้ว' ? 'st-positive' : 'st-pending');
-        return `<tr>
-          <td><strong>${escapeHtml(r.reportId || '-')}</strong></td>
-          <td style="white-space:nowrap;">${escapeHtml(formatDateTimeShort(r.reportDateTime))}</td>
-          <td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / ') || '-')}</td>
-          <td>${escapeHtml(shortCategory(r.hazardCategory))}</td>
-          <td>${escapeHtml(r.unsafeCondition || '-')}</td>
-          <td>${escapeHtml(r.reporter || '-')}</td>
-          <td>${escapeHtml(r.correctedBy || '-')}</td>
-          <td><span class="status-pill ${cls}">${escapeHtml(r.status || '-')}</span></td>
-        </tr>`;
-      }).join('')}
-    </tbody>
-  </table>
-</body>
-</html>`);
+<body>${bodyHtml}</body>
+</html>`;
+    win.document.open();
+    win.document.write(html);
     win.document.close();
-    setTimeout(() => { win.focus(); win.print(); }, 450);
+
+    const triggerPrint = () => {
+      try { win.focus(); win.print(); } catch (e) {}
+    };
+    const imgs = Array.from(win.document.images || []);
+    if (!imgs.length) {
+      setTimeout(triggerPrint, 450);
+    } else {
+      let loaded = 0;
+      const done = () => { loaded++; if (loaded >= imgs.length) setTimeout(triggerPrint, 300); };
+      imgs.forEach(img => {
+        if (img.complete) done();
+        else { img.onload = done; img.onerror = done; }
+      });
+      setTimeout(triggerPrint, 3500);
+    }
+  }
+
+  function buildSingleReportPrintHtml(report) {
+    const statusCls = getStatusBadgeClass(report.status);
+    const isPos = report.status === 'บันทึกการสังเกตการณ์แล้ว' || String(report.hazardCategory || '').includes('Safe Act');
+    const corrections = Array.isArray(report.corrections) ? report.corrections : [];
+    const latestCorr = corrections[corrections.length - 1] || null;
+    const areaText = [report.section, report.areaName].filter(Boolean).join(' / ') || '-';
+    const beforeImg = getDriveDisplayUrl(report.beforeImageFileId, report.beforeImageUrl, 'w1000');
+    const afterImg = latestCorr ? getDriveDisplayUrl(latestCorr.afterImageFileId, latestCorr.afterImageUrl, 'w1000') : '';
+
+    return `
+      <div class="print-page">
+        <div class="print-header">
+          <div class="print-header-left">
+            <h1>รายงาน${isPos ? 'การสังเกตการณ์เชิงบวก (Safe Act)' : 'ความเสี่ยงและผลการแก้ไข'}</h1>
+            <p>${escapeHtml(BRAND_CONFIG.systemName)} | ${escapeHtml(BRAND_CONFIG.companyName)}</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:'Prompt',sans-serif; font-weight:700; font-size:14px; color:#087d79; margin-bottom:4px;">${escapeHtml(report.reportId)}</div>
+            <span class="print-badge ${statusCls}">${escapeHtml(report.status)}</span>
+          </div>
+        </div>
+
+        <div class="print-section-title">1. ข้อมูลที่ตรวจพบ</div>
+        <div class="print-grid">
+          <div class="print-item"><div class="print-label">วันและเวลาที่พบ</div><div class="print-value">${escapeHtml(report.reportDateTime || '-')}</div></div>
+          <div class="print-item"><div class="print-label">ผู้รายงาน</div><div class="print-value">${escapeHtml(report.reporter || '-')}</div></div>
+          <div class="print-item"><div class="print-label">พื้นที่หลัก (Section) / โซน (Zone)</div><div class="print-value">${escapeHtml(areaText)}</div></div>
+          <div class="print-item"><div class="print-label">ตำแหน่งที่พบ</div><div class="print-value">${escapeHtml(report.locationDetail || '-')}</div></div>
+          <div class="print-item"><div class="print-label">ประเภทการรายงาน</div><div class="print-value">${escapeHtml(report.hazardCategory || '-')}</div></div>
+          <div class="print-item"><div class="print-label">${isPos ? 'หัวหน้างาน / ผู้รับเหมาที่ได้รับการชื่นชม' : 'ผู้ควบคุมงาน / ผู้รับผิดชอบ'}</div><div class="print-value">${escapeHtml(report.supervisor || '-')}</div></div>
+          <div class="print-item full"><div class="print-label">${isPos ? 'รายละเอียดพฤติกรรมความปลอดภัยที่น่าชื่นชม' : 'รายละเอียดความเสี่ยงที่พบ'}</div><div class="print-value">${escapeHtml(report.unsafeCondition || '-')}</div></div>
+          ${!isPos ? `<div class="print-item full"><div class="print-label">เหตุการณ์หรืออุบัติเหตุที่อาจเกิดขึ้น</div><div class="print-value">${escapeHtml(report.potentialIncident || '-')}</div></div>` : ''}
+          <div class="print-item full"><div class="print-label">${isPos ? 'ข้อเสนอแนะเพิ่มเติม / การขยายผล' : 'แนวทางป้องกันและควบคุมในระยะยาว'}</div><div class="print-value">${escapeHtml(report.longTermControl || '-')}</div></div>
+        </div>
+
+        ${isPos ? `
+          <div class="print-section-title">2. ภาพถ่ายประกอบ</div>
+          <div class="print-ba-box">
+            <span class="print-ba-label after">ภาพการปฏิบัติงานที่ปลอดภัย</span>
+            ${beforeImg ? `<img src="${escapeHtml(beforeImg)}" alt="Safe Act">` : `<div class="print-empty-img">ไม่มีภาพถ่ายแนบ</div>`}
+          </div>
+        ` : `
+          <div class="print-section-title">2. ข้อมูลผลการแก้ไข</div>
+          <div class="print-grid">
+            <div class="print-item"><div class="print-label">วันและเวลาที่ตรวจสอบผลการแก้ไข</div><div class="print-value">${escapeHtml(latestCorr ? latestCorr.correctionDateTime || '-' : '-')}</div></div>
+            <div class="print-item"><div class="print-label">ผู้ปฏิบัติงานแก้ไข</div><div class="print-value">${escapeHtml(latestCorr ? latestCorr.correctedBy || '-' : '-')}</div></div>
+            <div class="print-item"><div class="print-label">ผู้ตรวจสอบและบันทึกผล</div><div class="print-value">${escapeHtml(latestCorr ? latestCorr.recordedBy || '-' : '-')}</div></div>
+            <div class="print-item full"><div class="print-label">รายละเอียดผลการแก้ไข</div><div class="print-value">${escapeHtml(latestCorr ? latestCorr.correctionDetail || '-' : 'ยังไม่มีการบันทึกผลการแก้ไข')}</div></div>
+          </div>
+
+          <div class="print-section-title">3. ภาพถ่ายเปรียบเทียบ ก่อนแก้ไข / หลังแก้ไข (Before &amp; After)</div>
+          <div class="print-ba-grid">
+            <div class="print-ba-box">
+              <span class="print-ba-label before">ก่อนแก้ไข (Before)</span>
+              ${beforeImg ? `<img src="${escapeHtml(beforeImg)}" alt="Before">` : `<div class="print-empty-img">ไม่มีภาพก่อนแก้ไข</div>`}
+            </div>
+            <div class="print-ba-box">
+              <span class="print-ba-label after">หลังแก้ไข (After)</span>
+              ${afterImg ? `<img src="${escapeHtml(afterImg)}" alt="After">` : `<div class="print-empty-img">ยังไม่มีภาพหลังแก้ไข</div>`}
+            </div>
+          </div>
+        `}
+
+        <div class="print-footer">
+          <span>พิมพ์จากระบบ ${escapeHtml(BRAND_CONFIG.systemName)}</span>
+          <span>วันที่พิมพ์: ${escapeHtml(new Date().toLocaleString('th-TH'))}</span>
+        </div>
+      </div>
+    `;
   }
 
   function printCurrentRiskReport() {
-    if (!currentDetailReport) return;
-    const r = currentDetailReport;
-    const win = window.open('', '_blank');
-    if (!win) return showToast('กรุณาอนุญาต Pop-up เพื่อพิมพ์รายงาน', 'error');
-
-    const beforeUrls = splitUrls(r.beforeImageUrl);
-    const afterUrls = splitUrls(r.afterImageUrl);
-    const nowText = new Date().toLocaleString('th-TH');
-    const isPositive = String(r.hazardCategory || '').includes('Safe Act');
-    const statusColor = r.status === 'แจ้งผลการแก้ไขแล้ว' ? '#1b8a5a' : (isPositive ? '#1d6fd8' : '#d98200');
-    const statusBg = r.status === 'แจ้งผลการแก้ไขแล้ว' ? '#e7f6ef' : (isPositive ? '#e8f1fd' : '#fff6e5');
-
-    win.document.write(`<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <title>ใบรายงาน ${escapeHtml(r.reportId || '')}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Sarabun', sans-serif; margin: 0; padding: 16px; color: #1c2833; background: #fff; font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    h1, h2, h3, .section-head, .badge { font-family: 'Prompt', 'Sarabun', sans-serif; }
-    .report-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #142b45; padding-bottom: 10px; margin-bottom: 14px; }
-    .report-header h1 { margin: 0; font-size: 19px; color: #142b45; }
-    .report-sub { font-size: 12px; color: #64768a; margin-top: 2px; }
-    .report-id-box { text-align: right; }
-    .report-id { font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 700; color: #142b45; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusColor}44; margin-top: 4px; }
-    .section-head { font-size: 13px; font-weight: 700; color: #fff; background: #142b45; padding: 5px 10px; border-radius: 6px; margin: 12px 0 6px; }
-    table.info-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-    table.info-table th, table.info-table td { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: top; text-align: left; }
-    table.info-table th { width: 22%; background: #f1f5f9; color: #142b45; font-weight: 700; white-space: nowrap; }
-    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 6px; }
-    .photo-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; break-inside: avoid; }
-    .photo-label { font-family: 'Prompt', sans-serif; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; display: inline-block; }
-    .photo-label.before { background: #fdecec; color: #d64545; }
-    .photo-label.after { background: #e7f6ef; color: #1b8a5a; }
-    .photo-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; display: block; margin-bottom: 6px; }
-    .no-photo { text-align: center; color: #94a3b8; padding: 28px 10px; font-size: 12px; }
-    .sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; text-align: center; font-size: 12px; break-inside: avoid; }
-    .sign-line { border-bottom: 1px dotted #64768a; height: 28px; margin-bottom: 4px; }
-    .footer-note { margin-top: 14px; font-size: 10.5px; color: #94a3b8; text-align: right; }
-    @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { padding: 0; }
-    }
-  </style>
-</head>
-<body>
-  <div class="report-header">
-    <div>
-      <h1>${isPositive ? 'ใบรายงานการสังเกตการณ์เชิงบวก (Safe Act)' : 'ใบรายงานความเสี่ยงด้านความปลอดภัย (Safety Risk Report)'}</h1>
-      <div class="report-sub">${escapeHtml(BRAND_CONFIG.systemName)} | ${escapeHtml(BRAND_CONFIG.companyName)}</div>
-    </div>
-    <div class="report-id-box">
-      <div class="report-id">${escapeHtml(r.reportId || '-')}</div>
-      <div class="badge">${escapeHtml(r.status || '-')}</div>
-    </div>
-  </div>
-
-  <div class="section-head">1. ข้อมูลทั่วไปและรายละเอียดที่พบ</div>
-  <table class="info-table">
-    <tr>
-      <th>วันและเวลาที่พบ</th><td>${escapeHtml(formatDateTimeShort(r.reportDateTime))}</td>
-      <th>ผู้รายงาน</th><td>${escapeHtml(r.reporter || '-')}</td>
-    </tr>
-    <tr>
-      <th>พื้นที่หลัก (Section)</th><td>${escapeHtml(r.section || '-')}</td>
-      <th>โซน (Zone)</th><td>${escapeHtml(r.areaName || '-')}</td>
-    </tr>
-    <tr>
-      <th>จุดที่พบ / ตำแหน่ง</th><td colspan="3">${escapeHtml(r.locationDetail || '-')}</td>
-    </tr>
-    <tr>
-      <th>ประเภทการรายงาน</th><td>${escapeHtml(r.hazardCategory || '-')}</td>
-      <th>ผู้ควบคุมงาน / รับผิดชอบ</th><td>${escapeHtml(r.supervisor || '-')}</td>
-    </tr>
-    <tr>
-      <th>รายละเอียดที่พบ</th><td colspan="3" style="white-space:pre-line;">${escapeHtml(r.unsafeCondition || '-')}</td>
-    </tr>
-    ${!isPositive ? `
-    <tr>
-      <th>อุบัติเหตุที่อาจเกิดขึ้น</th><td colspan="3" style="white-space:pre-line;">${escapeHtml(r.potentialIncident || '-')}</td>
-    </tr>
-    <tr>
-      <th>แนวทางป้องกันระยะยาว</th><td colspan="3" style="white-space:pre-line;">${escapeHtml(r.longTermControl || '-')}</td>
-    </tr>` : ''}
-  </table>
-
-  ${!isPositive ? `
-  <div class="section-head">2. ผลการดำเนินการแก้ไข</div>
-  <table class="info-table">
-    <tr>
-      <th>วันเวลาที่แก้ไขเสร็จ</th><td>${escapeHtml(r.correctionDateTime ? formatDateTimeShort(r.correctionDateTime) : '-')}</td>
-      <th>ผู้ปฏิบัติงานแก้ไข</th><td>${escapeHtml(r.correctedBy || '-')}</td>
-    </tr>
-    <tr>
-      <th>ผู้ตรวจสอบและบันทึกผล</th><td colspan="3">${escapeHtml(r.correctionRecordedBy || '-')}</td>
-    </tr>
-    <tr>
-      <th>รายละเอียดผลการแก้ไข</th><td colspan="3" style="white-space:pre-line;">${escapeHtml(r.correctionDetail || 'ยังไม่ได้บันทึกผลการแก้ไข')}</td>
-    </tr>
-  </table>` : ''}
-
-  <div class="section-head">${isPositive ? '2.' : '3.'} ภาพถ่ายประกอบหลักฐาน (Before / After)</div>
-  <div class="photo-grid" style="${isPositive ? 'grid-template-columns: 1fr;' : ''}">
-    <div class="photo-box">
-      <div class="photo-label before">${isPositive ? 'ภาพถ่ายการปฏิบัติงานที่ดีเยี่ยม' : 'ก่อนแก้ไข (Before)'}</div>
-      ${beforeUrls.length ? beforeUrls.map(u => `<img src="${escapeHtml(u)}" alt="before">`).join('') : '<div class="no-photo">ไม่มีภาพถ่ายประกอบ</div>'}
-    </div>
-    ${!isPositive ? `
-    <div class="photo-box">
-      <div class="photo-label after">หลังแก้ไข (After)</div>
-      ${afterUrls.length ? afterUrls.map(u => `<img src="${escapeHtml(u)}" alt="after">`).join('') : '<div class="no-photo">ยังไม่มีภาพหลังการแก้ไข</div>'}
-    </div>` : ''}
-  </div>
-
-  <div class="sign-grid">
-    <div><div class="sign-line"></div>ลงชื่อผู้รายงาน<br>( ${escapeHtml(r.reporter || '............................')} )</div>
-    <div><div class="sign-line"></div>ลงชื่อผู้ดำเนินการแก้ไข<br>( ${escapeHtml(r.correctedBy || '............................')} )</div>
-    <div><div class="sign-line"></div>ลงชื่อเจ้าหน้าที่ความปลอดภัย (จป.)<br>( ${escapeHtml(r.correctionRecordedBy || '............................')} )</div>
-  </div>
-  <div class="footer-note">พิมพ์ออกจากระบบ ${escapeHtml(BRAND_CONFIG.systemName)} เมื่อ ${escapeHtml(nowText)}</div>
-</body>
-</html>`);
-    win.document.close();
-    setTimeout(() => { win.focus(); win.print(); }, 550);
+    if (!currentReportForPrint) return showToast('กรุณาเลือกรายการที่ต้องการพิมพ์ก่อน', 'error');
+    executePrintWindow(`SafeTrack_${currentReportForPrint.reportId}`, buildSingleReportPrintHtml(currentReportForPrint));
   }
 
-  // ==================== ADMIN & MODALS ====================
-  function handleAdminButtonClick() {
-    if (isAdminMode) { switchPage('admin'); return; }
-    const pin = prompt('กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin PIN):');
-    if (pin !== null && pin.trim() !== '') {
-      isAdminMode = true;
-      renderAdminAll();
-      switchPage('admin');
-      showToast('เข้าสู่โหมดผู้ดูแลระบบแล้ว');
-    }
+  function printFilteredReports() {
+    const list = (Array.isArray(filteredRiskReports) && filteredRiskReports.length) ? filteredRiskReports : allRiskReports;
+    if (!list.length) return showToast('ไม่มีรายการสำหรับพิมพ์', 'error');
+    executePrintWindow('SafeTrack_Reports_List', list.map(buildSingleReportPrintHtml).join(''));
   }
-  function logoutAdminMode() { isAdminMode = false; switchPage('dashboard'); }
-  function switchAdminTab(tab, btn) {
-    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('adminPane-' + tab).classList.add('active');
-  }
-  function renderAdminAll() { renderAdminReportsTable(); }
-  function renderAdminReportsTable() {
-    const wrap = document.getElementById('adminReportsTableWrap');
-    const q = (document.getElementById('adminReportSearch').value || '').toLowerCase();
-    const list = allReports.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
-    wrap.innerHTML = `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>พื้นที่ / โซน</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead><tbody>${list.map(r => `<tr><td>${escapeHtml(r.reportId)}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.unsafeCondition)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}</tbody></table>`;
-  }
-  function submitAdminAddUser() { showToast('กรุณาเพิ่มรายชื่อผ่าน Google Sheets หรือเชื่อมต่อ API'); }
-  function submitAdminAddArea() { showToast('กรุณาเพิ่มพื้นที่ผ่าน Google Sheets หรือเชื่อมต่อ API'); }
-  function openUserGuideModal() { showToast('คู่มือการใช้งาน: เลือกเมนูแจ้งความเสี่ยงเพื่อบันทึกจุดเสี่ยง หรือดูสรุปได้ที่ Dashboard'); }
 
-  // ==================== HELPERS ====================
-  function extractYearMonth(dt) {
-    if (!dt) return '';
-    const m = String(dt).match(/(\d{4})-(\d{2})/);
-    return m ? `${m[1]}-${m[2]}` : '';
+  const chartColors = ['#0e9f9a','#e6a23c','#2563eb','#239b75','#9b72b0','#d66b6b'];
+  function renderDashboardAnalytics(reports, allReportsForTrend = null) {
+    const pending = reports.filter(r => r.status === 'บันทึกความเสี่ยงแล้ว').length;
+    const completed = reports.filter(r => r.status === 'แจ้งผลการแก้ไขแล้ว').length;
+    const positive = reports.filter(r => r.status === 'บันทึกการสังเกตการณ์แล้ว').length;
+    document.getElementById('statusOverview').innerHTML = !reports.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="donut-wrap">${buildDonutSvg([pending, completed, positive], ['#e6a23c', '#239b75', '#2563eb'], reports.length, 'ทั้งหมด')}<div class="chart-legend"><div class="legend-item"><span class="legend-dot" style="background:#e6a23c"></span><span>รอแก้ไข</span><span class="legend-value">${pending}</span></div><div class="legend-item"><span class="legend-dot" style="background:#239b75"></span><span>แก้ไขแล้ว</span><span class="legend-value">${completed}</span></div><div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span><span>เชิงบวก</span><span class="legend-value">${positive}</span></div></div></div>`;
+    const catGroups = groupByKey(reports, r => r.hazardCategory || 'ไม่ระบุ');
+    document.getElementById('hazardCategoryChart').innerHTML = !catGroups.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="donut-wrap">${buildDonutSvg(catGroups.map(x => x.total), catGroups.map((_, i) => chartColors[i % chartColors.length]), reports.length, 'รายการ')}<div class="chart-legend">${catGroups.map((g, i) => `<div class="legend-item"><span class="legend-dot" style="background:${chartColors[i % chartColors.length]}"></span><span>${escapeHtml(g.label)}</span><span class="legend-value">${g.total}</span></div>`).join('')}</div></div>`;
+    const areaGroups = groupByKey(reports, r => [r.section, r.areaName].filter(Boolean).join(' / ') || 'ไม่ระบุ');
+    const maxArea = areaGroups[0] ? areaGroups[0].total : 1;
+    document.getElementById('areaReportsChart').innerHTML = !areaGroups.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaGroups.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:${chartColors[i % chartColors.length]}"></div></div><div class="bar-value">${g.total}</div></div>`).join('')}</div>`;
+    renderMonthlyTrend(allReportsForTrend || reports);
+    document.getElementById('areaSummaryTable').innerHTML = areaGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>พื้นที่หลัก (Section) / โซน</th><th class="num">ทั้งหมด</th></tr></thead><tbody>${areaGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
+    document.getElementById('hazardSummaryTable').innerHTML = catGroups.length ? `<table class="dashboard-data-table"><thead><tr><th>ประเภท</th><th class="num">จำนวน</th></tr></thead><tbody>${catGroups.map(g => `<tr><td>${escapeHtml(g.label)}</td><td class="num">${g.total}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
+    document.getElementById('dashboardLatestTable').innerHTML = reports.length ? `<table class="dashboard-data-table"><thead><tr><th>รหัส</th><th>พื้นที่หลัก (Section) / โซน</th><th>ประเภท</th><th>สถานะ</th></tr></thead><tbody>${reports.slice(0, 10).map(r => `<tr><td>${escapeHtml(r.reportId)}</td><td>${escapeHtml([r.section, r.areaName].filter(Boolean).join(' / '))}</td><td>${escapeHtml(r.hazardCategory)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">ไม่มีข้อมูล</div>';
   }
-  function formatMonthLabel(ym) {
-    if (!ym || !ym.includes('-')) return ym;
-    const [y, m] = ym.split('-');
-    const names = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-    return `${names[Number(m) - 1] || m} ${Number(y) + 543}`;
+
+  function renderMonthlyTrend(reports) {
+    const el = document.getElementById('monthlyTrendChart'), valid = reports.map(r => parseThaiDate(r.reportDateTime)).filter(Boolean);
+    if (!valid.length) return el.innerHTML = '<div class="empty-state">ไม่มีข้อมูลวันที่</div>';
+    const latest = new Date(Math.max(...valid.map(d => d.getTime()))), months = [];
+    for (let i = 5; i >= 0; i--) { const d = new Date(latest.getFullYear(), latest.getMonth() - i, 1); months.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), total: 0 }); }
+    valid.forEach(d => { const m = months.find(x => x.key === `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); if (m) m.total++; });
+    const max = Math.max(1, ...months.map(m => m.total)), w = 680, h = 200, left = 36, right = 20, top = 20, bottom = 36, plotW = w - left - right, plotH = h - top - bottom;
+    const pts = months.map((m, i) => ({ x: left + (i * plotW / (months.length - 1)), y: top + plotH - (m.total / max) * plotH, m }));
+    el.innerHTML = `<svg class="trend-svg" viewBox="0 0 ${w} ${h}"><line x1="${left}" y1="${top + plotH}" x2="${w - right}" y2="${top + plotH}" stroke="#cbd5e1"/><polyline points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="#0e9f9a" stroke-width="3"/>${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#0e9f9a"/><text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#142b45">${p.m.total}</text><text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#64748b">${p.m.label}</text>`).join('')}</svg>`;
   }
-  function formatDateTimeShort(dt) {
-    if (!dt) return '-';
-    const d = new Date(dt);
-    if (isNaN(d.getTime())) return String(dt);
-    return d.toLocaleString('th-TH', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+  function buildDonutSvg(values, colors, total, caption) {
+    const r = 46, c = 2 * Math.PI * r; let offset = 0;
+    const circles = values.map((v, i) => { const len = total > 0 ? (v / total) * c : 0; const str = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${colors[i]}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"/>`; offset += len; return str; }).join('');
+    return `<svg class="donut-svg" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#edf1f5" stroke-width="20"/>${circles}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#142b45">${total}</text><text x="70" y="84" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(caption)}</text></svg>`;
   }
-  function shortCategory(cat) {
-    const c = String(cat || '');
-    if (c.includes('Unsafe Act')) return 'Unsafe Act';
-    if (c.includes('Unsafe Condition')) return 'Unsafe Condition';
-    if (c.includes('Safe Act')) return 'Safe Act';
-    return c || '-';
+
+  function printDashboard() {
+    const mSel = document.getElementById('dashboardMonthFilter');
+    const cSel = document.getElementById('dashboardCategoryFilter');
+    const monthLabel = mSel && mSel.options[mSel.selectedIndex] ? mSel.options[mSel.selectedIndex].text.replace(/^[^\wก-ฮ]+\s*/, '') : 'ภาพรวมทั้งหมด';
+    const catLabel = cSel && cSel.options[cSel.selectedIndex] ? cSel.options[cSel.selectedIndex].text.replace(/^[^\wก-ฮ]+\s*/, '') : 'ทุกประเภทการรายงาน';
+    const header = `
+      <div class="print-header">
+        <div class="print-header-left">
+          <h1>สรุปภาพรวมความปลอดภัย (Dashboard)</h1>
+          <p>${escapeHtml(BRAND_CONFIG.systemName)} | ${escapeHtml(BRAND_CONFIG.companyName)}</p>
+        </div>
+        <div style="text-align:right; font-size:11.5px; color:#475569;">
+          <div><strong>ช่วงเวลา:</strong> ${escapeHtml(monthLabel)}</div>
+          <div><strong>ประเภท:</strong> ${escapeHtml(catLabel)}</div>
+          <div><strong>วันที่พิมพ์:</strong> ${escapeHtml(new Date().toLocaleString('th-TH'))}</div>
+        </div>
+      </div>
+    `;
+    executePrintWindow('SafeTrack_Dashboard', header + document.getElementById('page-dashboard').innerHTML);
   }
-  function catTagClass(cat) {
-    const c = String(cat || '');
-    if (c.includes('Unsafe Act')) return 'haz-act';
-    if (c.includes('Unsafe Condition')) return 'haz-condition';
-    return 'haz-positive';
+
+  function loadActivityHistory(notify = false) {
+    const list = document.getElementById('historyList'); list.innerHTML = '<div class="skeleton-box"></div>';
+    callSafeTrackApi('getActivityHistory').then(res => {
+      if (!res || !res.success) return;
+      allHistoryData = res.data || [];
+      const corrCount = allHistoryData.filter(x => x.action.includes('แก้ไข')).length;
+      document.getElementById('historyTotal').textContent = allHistoryData.length;
+      document.getElementById('historyReportTotal').textContent = allHistoryData.length - corrCount;
+      document.getElementById('historyCorrectionTotal').textContent = corrCount;
+      filterActivityHistory();
+      if (notify) showToast('อัปเดตประวัติแล้ว');
+    });
   }
-  function statusClass(st) {
-    if (st === 'แจ้งผลการแก้ไขแล้ว') return 'completed';
-    if (st === 'บันทึกการสังเกตการณ์แล้ว') return 'positive';
-    return 'pending';
+
+  function filterActivityHistory() {
+    const kw = document.getElementById('historySearch').value.trim().toLowerCase(), type = document.getElementById('historyTypeFilter').value;
+    const filtered = allHistoryData.filter(item => { const isCorr = item.action.includes('แก้ไข'); return (!type || (type === 'correction' && isCorr) || (type === 'report' && !isCorr)) && (!kw || [item.reportId, item.action, item.actionBy, item.detail, item.areaText].join(' ').toLowerCase().includes(kw)); });
+    document.getElementById('historyResultCount').textContent = `แสดง ${filtered.length} กิจกรรม`;
+    const list = document.getElementById('historyList'); list.innerHTML = '';
+    filtered.forEach(item => { const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-icon">•</div><div><div class="history-action">${escapeHtml(item.action)}</div><div class="history-description">${escapeHtml(item.detail)}</div><div class="history-meta"><span>${escapeHtml(item.actionBy)}</span><span>${escapeHtml(item.areaText || '-')}</span></div></div>`; list.appendChild(div); });
   }
-  function splitUrls(val) {
-    if (!val) return [];
-    return String(val).split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+
+  function openUserGuideModal(forceShow = false) {
+    if (!forceShow && localStorage.getItem('safetrack_guide_seen_v1') === 'true') return;
+    const existing = document.getElementById('userGuideBackdrop');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.id = 'userGuideBackdrop';
+    backdrop.innerHTML = `
+      <div class="modal-box" style="width:min(680px, 100%);">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0e9f9a" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            คู่มือการใช้งาน ${escapeHtml(BRAND_CONFIG.systemName)}
+          </h3>
+          <button type="button" class="modal-close" onclick="document.getElementById('userGuideBackdrop').remove()">×</button>
+        </div>
+        <div style="font-size:13.5px; color:#64768a; margin-bottom:6px;">
+          ขั้นตอนการใช้งานระบบรายงานและติดตามผลการแก้ไขความเสี่ยงในการทำงาน 4 ขั้นตอนหลัก
+        </div>
+
+        <div class="guide-step-list">
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 220 146" width="100%" height="100%">
+                <rect width="220" height="146" fill="#f8fafc"/>
+                <rect x="14" y="10" width="192" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <path d="M14 20 a10 10 0 0 1 10 -10 h172 a10 10 0 0 1 10 10 v14 h-192 z" fill="#0e9f9a"/>
+                <circle cx="27" cy="22" r="4" fill="#ffffff"/>
+                <text x="38" y="25.5" font-family="Prompt, Sarabun, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">แบบแจ้งความเสี่ยง / Safe Act</text>
+                <rect x="22" y="42" width="84" height="17" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="27" y="53.5" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">Section / โซน (Zone)</text>
+                <rect x="114" y="42" width="84" height="17" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="119" y="53.5" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">ประเภทการรายงาน</text>
+                <rect x="22" y="65" width="176" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+                <text x="27" y="77" font-family="Sarabun, sans-serif" font-size="8.5" fill="#64748b">รายละเอียดจุดเสี่ยง หรือ Safe Act...</text>
+                <rect x="22" y="90" width="96" height="36" rx="6" fill="#e6f7f6" stroke="#0e9f9a" stroke-width="1.3" stroke-dasharray="3,2"/>
+                <text x="70" y="106" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8.5" font-weight="700" fill="#087d79">📷 ถ่ายรูป + ✏️ วาดจุด</text>
+                <text x="70" y="118" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="7.5" fill="#087d79">(สูงสุด 6 รูป)</text>
+                <rect x="128" y="95" width="70" height="26" rx="7" fill="#0e9f9a"/>
+                <text x="163" y="111.5" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">บันทึก</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">1</span>
+                <span class="guide-step-title">แจ้งความเสี่ยง / สังเกตการณ์เชิงบวก</span>
+              </div>
+              <div class="guide-step-desc">กดปุ่ม <strong>+ แจ้งความเสี่ยง</strong> เลือกพื้นที่หลัก (Section) โซน (Zone) ประเภทการรายงาน แนบรูปและวาดวงกลม/ลูกศรชี้จุดเสี่ยงได้สูงสุด 6 รูป (รองรับโหมด Offline Draft)</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 220 146" width="100%" height="100%">
+                <rect width="220" height="146" fill="#ecfdf5"/>
+                <rect x="22" y="12" width="176" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="32" y="30" font-family="Prompt, Sarabun, sans-serif" font-size="10" font-weight="700" fill="#d97706">⚠️ แจ้งพบความเสี่ยง / 🌟 คำชม</text>
+                <text x="32" y="45" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">รหัส: RSK-xxxx | Section / Zone</text>
+                <text x="32" y="59" font-family="Sarabun, sans-serif" font-size="8.5" fill="#334155">แก้ไข/พิมพ์ปรับข้อความได้เอง ✏️</text>
+                <text x="32" y="73" font-family="Sarabun, sans-serif" font-size="8.5" font-weight="600" fill="#087d79">คัดลอกข้อความให้อัตโนมัติ ✓</text>
+                <rect x="22" y="94" width="176" height="36" rx="18" fill="#06c755"/>
+                <text x="110" y="116" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="11" font-weight="700" fill="#ffffff">💬 ส่งเข้ากลุ่ม LINE</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">2</span>
+                <span class="guide-step-title">แก้ไขข้อความและแชร์เข้ากลุ่ม LINE</span>
+              </div>
+              <div class="guide-step-desc">หลังบันทึกสำเร็จ ระบบจะสรุปข้อความให้อัตโนมัติ สามารถพิมพ์แก้ไข ลบ หรือเพิ่มข้อความก่อนกด <strong>ส่งรูปภาพ + คัดลอกข้อความเข้า LINE</strong> ได้ทันที</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 220 146" width="100%" height="100%">
+                <rect width="220" height="146" fill="#f8fafc"/>
+                <rect x="16" y="14" width="88" height="118" rx="10" fill="#fff5f5" stroke="#fecaca" stroke-width="1.8"/>
+                <rect x="30" y="24" width="60" height="16" rx="8" fill="#fee2e2"/>
+                <text x="60" y="35" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8.5" font-weight="700" fill="#b91c1c">ก่อนแก้ไข</text>
+                <path d="M48 56 L72 80 M72 56 L48 80" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                <text x="60" y="102" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="9" font-weight="700" fill="#b91c1c">พบจุดเสี่ยง</text>
+                <text x="60" y="116" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="8.5" fill="#991b1b">(Before)</text>
+
+                <rect x="116" y="14" width="88" height="118" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.8"/>
+                <rect x="130" y="24" width="60" height="16" rx="8" fill="#dcfce7"/>
+                <text x="160" y="35" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8.5" font-weight="700" fill="#15803d">หลังแก้ไข</text>
+                <path d="M146 68 L156 78 L176 56" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="160" y="102" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="9" font-weight="700" fill="#15803d">ปิดงานเรียบร้อย</text>
+                <text x="160" y="116" text-anchor="middle" font-family="Sarabun, sans-serif" font-size="8.5" fill="#166534">(After)</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">3</span>
+                <span class="guide-step-title">ตรวจสอบและปิดงาน (Before / After)</span>
+              </div>
+              <div class="guide-step-desc">เข้าเมนู <strong>บันทึกผลแก้ไข</strong> เลือกรายการที่แก้ไขแล้ว แนบภาพหลังแก้ไข และกดยืนยันเพื่อปิดงานและอัปเดตสถานะ</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-visual-box">
+              <svg viewBox="0 0 220 146" width="100%" height="100%">
+                <rect width="220" height="146" fill="#eff6ff"/>
+                <rect x="14" y="10" width="192" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="24" y="28" font-family="Prompt, Sarabun, sans-serif" font-size="9.5" font-weight="700" fill="#142b45">📊 Dashboard &amp; Admin</text>
+                <rect x="24" y="36" width="40" height="22" rx="4" fill="#eef2f7"/>
+                <text x="44" y="50" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#142b45">ทั้งหมด</text>
+                <rect x="69" y="36" width="40" height="22" rx="4" fill="#fff6e5"/>
+                <text x="89" y="50" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#d98200">รอแก้ไข</text>
+                <rect x="114" y="36" width="40" height="22" rx="4" fill="#e7f6ef"/>
+                <text x="134" y="50" text-anchor="middle" font-family="Prompt, sans-serif" font-size="9" font-weight="700" fill="#1b8a5a">ปิดงาน</text>
+                <rect x="159" y="36" width="38" height="22" rx="4" fill="#e8f1fd"/>
+                <text x="178" y="50" text-anchor="middle" font-family="Prompt, sans-serif" font-size="8.5" font-weight="700" fill="#1d6fd8">เชิงบวก</text>
+                <rect x="30" y="92" width="14" height="30" rx="3" fill="#142b45"/>
+                <rect x="50" y="78" width="14" height="44" rx="3" fill="#0e9f9a"/>
+                <rect x="70" y="68" width="14" height="54" rx="3" fill="#f39200"/>
+                <rect x="90" y="84" width="14" height="38" rx="3" fill="#1b8a5a"/>
+                <rect x="120" y="74" width="76" height="20" rx="5" fill="#1d6f42"/>
+                <text x="158" y="87" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700" fill="#ffffff">Export Excel</text>
+                <rect x="120" y="100" width="76" height="20" rx="5" fill="#0e9f9a"/>
+                <text x="158" y="113" text-anchor="middle" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700" fill="#ffffff">Admin Panel</text>
+              </svg>
+            </div>
+            <div>
+              <div class="guide-step-header">
+                <span class="guide-step-num">4</span>
+                <span class="guide-step-title">Dashboard, ส่งออกรายงาน และโหมดแอดมิน</span>
+              </div>
+              <div class="guide-step-desc">ดูสถิติบน <strong>Dashboard</strong> ส่งออก Excel หรือกดปุ่ม <strong>แอดมิน</strong> เพื่อแก้ไข/ลบข้อมูลและจัดการรายชื่อผู้รายงานกับพื้นที่หลัก (Section)</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0;">
+          <label style="font-size:13px; margin:0; cursor:pointer; color:#475569;">
+            <input type="checkbox" id="dontShowGuideAgain" ${localStorage.getItem('safetrack_guide_seen_v1') === 'true' ? 'checked' : ''} onchange="localStorage.setItem('safetrack_guide_seen_v1', this.checked ? 'true' : 'false')"> ไม่ต้องแสดงอัตโนมัติในครั้งถัดไป
+          </label>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('userGuideBackdrop').remove()">เริ่มใช้งานระบบ</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
   }
-  function firstImageUrl(val) { return splitUrls(val)[0] || ''; }
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-  function showToast(msg, type = 'success') {
-    const box = document.getElementById('toastContainer');
-    if (!box) return;
-    const t = document.createElement('div');
-    t.className = 'toast' + (type === 'error' ? ' error' : '');
-    t.textContent = msg;
-    box.appendChild(t);
-    setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 260); }, 2800);
-  }
+
+  function setCurrentDateTime(id) { const input = document.getElementById(id); if (!input) return; const now = new Date(); input.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+  function showBoxMessage(id, msg, type) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.className = 'message ' + type; el.style.display = 'block'; } }
+  function hideBoxMessage(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+  function groupByKey(items, fn) { const map = new Map(); items.forEach(item => { const k = fn(item); map.set(k, (map.get(k) || 0) + 1); }); return Array.from(map.entries()).map(([label, total]) => ({ label, total })).sort((a, b) => b.total - a.total); }
+  function parseThaiDate(str) { if (!str) return null; const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return null; let y = Number(m[3]); if (y > 2400) y -= 543; return new Date(y, Number(m[2]) - 1, Number(m[1])); }
+  function escapeHtml(val) { return String(val == null ? '' : val).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+  function getErrorMessage(err) { return err ? (err.message || String(err)) : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ'; }
 </script>
 </body>
 </html>
