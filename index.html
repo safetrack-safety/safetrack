@@ -2860,7 +2860,7 @@
     const maxArea = areaStatsList[0] ? areaStatsList[0].total : 1;
 
     const totalForArea = reports.length || 1;
-    document.getElementById('areaReportsChart').innerHTML = !areaStatsList.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaStatsList.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:linear-gradient(90deg, ${chartColors[i % chartColors.length]} 0%, #142b45 100%)"></div></div><div class="bar-value">${g.total} <span style="font-weight:500; font-size:11.5px; color:var(--muted);">(${Math.round((g.total/totalForArea)*100)}%)</span></div></div>`).join('')}</div>`;
+    document.getElementById('areaReportsChart').innerHTML = !areaStatsList.length ? '<div class="empty-state">ไม่มีข้อมูล</div>' : `<div class="bar-list">${areaStatsList.slice(0, 7).map((g, i) => `<div class="bar-row"><div>${escapeHtml(g.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${(g.total/maxArea*100)}%; background:linear-gradient(90deg, ${chartColors[i % chartColors.length]} 0%, ${chartColors[i % chartColors.length]}99 100%)"></div></div><div class="bar-value">${g.total} <span style="font-weight:500; font-size:11.5px; color:var(--muted);">(${Math.round((g.total/totalForArea)*100)}%)</span></div></div>`).join('')}</div>`;
     renderMonthlyTrend(allReportsForTrend || reports);
 
     // ตารางสรุปรายพื้นที่หลัก (Section) / โซน 5 คอลัมน์
