@@ -2991,7 +2991,19 @@ function renderMonthlyTrend(reports) {
     const filtered = allHistoryData.filter(item => { const isCorr = item.action.includes('แก้ไข'); return (!type || (type === 'correction' && isCorr) || (type === 'report' && !isCorr)) && (!kw || [item.reportId, item.action, item.actionBy, item.detail, item.areaText].join(' ').toLowerCase().includes(kw)); });
     document.getElementById('historyResultCount').textContent = `แสดง ${filtered.length} กิจกรรม`;
     const list = document.getElementById('historyList'); list.innerHTML = '';
-    filtered.forEach(item => { const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-icon">•</div><div><div class="history-action">${escapeHtml(item.action)}</div><div class="history-description">${escapeHtml(item.detail)}</div><div class="history-meta"><span>${escapeHtml(item.actionBy)}</span><span>${escapeHtml(item.areaText || '-')}</span></div></div>`; list.appendChild(div); });
+    filtered.forEach(item => {
+      const isCorr = item.action.includes('แก้ไข');
+      const isPos = item.action.includes('สังเกตการณ์') || item.action.includes('Safe Act');
+      const icon = isCorr ? '✓' : (isPos ? '★' : '!');
+      const style = isCorr
+        ? 'background:var(--success-soft); color:var(--success);'
+        : (isPos ? 'background:var(--positive-soft); color:var(--positive);' : 'background:var(--warning-soft); color:var(--warning);');
+      const timeText = item.timestamp || item.actionDateTime || item.dateTime || item.createdAt || '';
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `<div class="history-icon" style="${style}">${icon}</div><div><div class="history-action">${escapeHtml(item.action)}</div><div class="history-description">${escapeHtml(item.detail)}</div><div class="history-meta">${timeText ? `<span>📅 ${escapeHtml(timeText)}</span>` : ''}<span>👤 ${escapeHtml(item.actionBy)}</span><span>📍 ${escapeHtml(item.areaText || '-')}</span></div></div>`;
+      list.appendChild(div);
+    });
   }
 
   function openUserGuideModal(forceShow = false) {
